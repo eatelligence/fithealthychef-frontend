@@ -1,0 +1,40 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+
+  <section class="not-found">
+    <div class="not-found__container">
+      <div class="not-found__card">
+        <p class="not-found__eyebrow">Error 404</p>
+        <h1>That page is not on the menu.</h1>
+        <p class="not-found__lead">
+          The page you requested does not exist, has moved, or the link is no longer valid.
+        </p>
+
+        <div class="not-found__path">
+          <span>Requested path</span>
+          <code>{{ requestedPath }}</code>
+        </div>
+
+        <div class="not-found__actions">
+          <a routerLink="/home" class="not-found__button not-found__button--primary">
+            Go Back Home
+          </a>
+
+          <a
+            href="mailto:dev@matyteogelsomini.com"
+            class="not-found__button not-found__button--secondary"
+          >
+            Contact
+          </a>
+        </div>
+
+        <p class="not-found__note">
+          If you reached this page from the demo navigation, send the broken link and we can fix it quickly.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <app-home-footer />
+</ion-content>

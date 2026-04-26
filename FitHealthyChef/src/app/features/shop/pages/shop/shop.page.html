@@ -1,0 +1,129 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+
+  <section class="shop-page">
+    <div class="shop-page__container">
+      <div class="shop-page__hero">
+        <p class="shop-page__eyebrow">Shop</p>
+        <h1>Choose Your Meals</h1>
+        <p class="shop-page__subtitle">
+          Browse ready meals, bundles and guided meal-plan options built around your preferences.
+        </p>
+        <div class="shop-page__stats">
+          <span>{{ totalProductsCount }} total</span>
+          <span>{{ singleMealsCount }} single meals</span>
+          <span>{{ customMealsCount }} custom meals</span>
+          <span>{{ bundlesCount }} bundles</span>
+        </div>
+      </div>
+
+      <div class="shop-controls">
+        <div class="shop-controls__search">
+          <label>Search</label>
+          <input
+            type="search"
+            [(ngModel)]="searchTerm"
+            placeholder="Search meals"
+          />
+        </div>
+
+        <div class="shop-controls__field">
+          <label>Protein</label>
+          <select [(ngModel)]="proteinFilter" (ngModelChange)="onProteinFilterChange()">
+            @for (filter of proteinFilters; track filter) {
+              <option [value]="filter">
+                {{ filter === 'ALL' ? 'All proteins' : filter }}
+              </option>
+            }
+          </select>
+        </div>
+
+        <div class="shop-controls__field">
+          <label>Macro Goal</label>
+          <select [(ngModel)]="macroFilter">
+            <option value="ALL">All macros</option>
+            <option value="HIGH_PROTEIN">30g+ protein</option>
+            <option value="LOW_CALORIE">Under 500 kcal</option>
+            <option value="LOW_CARB">Under 30g carbs</option>
+          </select>
+        </div>
+
+        <div class="shop-controls__field">
+          <label>Sort</label>
+          <select [(ngModel)]="sortOption">
+            <option value="FEATURED">Featured</option>
+            <option value="PRICE_ASC">Price: low to high</option>
+            <option value="PRICE_DESC">Price: high to low</option>
+            <option value="PROTEIN_DESC">Highest protein</option>
+            <option value="CALORIES_ASC">Lowest calories</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="shop-filters">
+        <button
+          class="shop-filters__btn"
+          [class.shop-filters__btn--active]="selectedFilter === 'ALL'"
+          (click)="setFilter('ALL')"
+        >
+          All
+        </button>
+
+        <button
+          class="shop-filters__btn"
+          [class.shop-filters__btn--active]="selectedFilter === 'SIMPLE_PRODUCT'"
+          (click)="setFilter('SIMPLE_PRODUCT')"
+        >
+          Single Meals
+        </button>
+
+        <button
+          class="shop-filters__btn"
+          [class.shop-filters__btn--active]="selectedFilter === 'CUSTOM_MEAL'"
+          (click)="setFilter('CUSTOM_MEAL')"
+        >
+          Meal Plan
+        </button>
+
+        <button
+          class="shop-filters__btn"
+          [class.shop-filters__btn--active]="selectedFilter === 'BUNDLE'"
+          (click)="setFilter('BUNDLE')"
+        >
+          Bundles
+        </button>
+      </div>
+
+      <div class="shop-page__results-bar">
+        <p class="shop-page__result-count">
+          Showing {{ filteredProducts.length }} of {{ totalProductsCount }} products
+        </p>
+
+        @if (hasActiveAdvancedFilters || selectedFilter !== 'ALL') {
+          <button type="button" class="shop-page__clear-btn" (click)="clearFilters()">
+            Clear filters
+          </button>
+        }
+      </div>
+
+      @if (loading) {
+        <div class="shop-page__state">
+          <p>Loading products...</p>
+        </div>
+      } @else if (!filteredProducts.length) {
+        <div class="shop-page__state shop-page__state--empty">
+          <p>No products found for this filter.</p>
+        </div>
+      } @else {
+        <div class="shop-grid">
+          @for (product of filteredProducts; track product.id) {
+            <app-shop-product-card [product]="product" />
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <app-home-footer />
+</ion-content>

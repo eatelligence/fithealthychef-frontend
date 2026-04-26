@@ -1,0 +1,76 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+
+  <section class="orders-page">
+    <div class="orders-page__container">
+      <button class="back-link-btn" (click)="goBackToAccount()">
+        Back to Account
+      </button>
+
+      <h1>My Orders</h1>
+
+      @if (loading) {
+        <p>Loading orders...</p>
+      } @else if (!orders.length) {
+        <p>No orders yet.</p>
+      } @else {
+        <div class="orders-list">
+          @for (order of orders; track order.id) {
+            <article class="order-card">
+              <div class="order-card__top">
+                <div>
+                  <strong>Order #{{ order.id }}</strong>
+                  <p>Placed on {{ formatDate(order.createdAt) }}</p>
+                </div>
+
+                <div class="order-card__total">
+                  <span>Total</span>
+                  <strong>${{ order.totalAmount | number:'1.2-2' }}</strong>
+                </div>
+              </div>
+
+              <div class="order-card__items">
+                @for (item of order.items; track $index) {
+                  <p>{{ item.productNameSnapshot }} x {{ item.quantity }}</p>
+                }
+              </div>
+
+              <div class="role-badges">
+                <span class="role-badge role-badge--moderator">Order: {{ getStatusLabel(order.status) }}</span>
+                <span class="role-badge role-badge--user">Payment: {{ getStatusLabel(order.paymentStatus) }}</span>
+
+                @if (order.manualOverride) {
+                  <span class="role-badge role-badge--admin">MANUAL OVERRIDE</span>
+                }
+
+                @if (order.externalDeliveryReference) {
+                  <span class="role-badge">Tracking: {{ order.externalDeliveryReference }}</span>
+                }
+              </div>
+
+              <div class="order-timeline">
+                @if (order.status === 'CANCELLED') {
+                  <p class="order-timeline__cancelled">This order has been cancelled.</p>
+                } @else {
+                  @for (step of timelineStatuses; track step) {
+                    <div
+                      class="order-timeline__step"
+                      [class.order-timeline__step--done]="timelineStepState(order.status, step) === 'done'"
+                      [class.order-timeline__step--current]="timelineStepState(order.status, step) === 'current'"
+                    >
+                      <span class="order-timeline__dot"></span>
+                      <p>{{ getStatusLabel(step) }}</p>
+                    </div>
+                  }
+                }
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <app-home-footer />
+</ion-content>

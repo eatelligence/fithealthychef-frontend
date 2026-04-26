@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+.meal-accordion {
+  margin-top: 2rem;
+  border-top: 1px solid #e5e5e5;
+}
+
+.meal-accordion__item {
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.meal-accordion__trigger {
+  width: 100%;
+  min-height: 58px;
+  border: 0;
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.25rem;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  color: #111;
+  cursor: pointer;
+}
+
+.meal-accordion__content {
+  padding: 0 0.25rem 1rem;
+}
+
+.meal-accordion__content p {
+  margin: 0;
+  color: #4d4d4d;
+  line-height: 1.8;
+}

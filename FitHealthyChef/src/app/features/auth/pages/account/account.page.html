@@ -1,0 +1,255 @@
+<ion-content [fullscreen]="true">
+  <app-site-header/>
+  <app-system-notification/>
+  <section class="account-page">
+    <div class="account-page__container">
+      <div class="account-page__hero">
+        <p class="account-page__eyebrow">Your Account</p>
+        <h1>Welcome back, {{ currentUser?.firstName }}!</h1>
+        <p class="account-page__subtitle">
+          Manage your account and available tools from one place.
+        </p>
+      </div>
+
+      @if (passwordChangeRecommended) {
+        <div class="account-banner" (click)="showSection('profile')">
+          For security reasons, we recommend updating your password.
+          <strong>Update now &rarr;</strong>
+        </div>
+      }
+
+      <!-- Section Profile -->
+      <div class="account-section">
+        <div class="account-section__header">
+          <h2>Profile Management</h2>
+          <p>Manage your personal account details and security.</p>
+        </div>
+
+        <div class="account-hub-grid">
+          <button class="hub-card" [class.hub-card--active]="activeSection === 'profile'" (click)="showSection('profile')">
+            <ion-icon name="person-outline" class="hub-card__icon"></ion-icon>
+            <h3>Profile Settings</h3>
+            <p>Update account details and password.</p>
+          </button>
+
+          <a class="hub-card" routerLink="/orders">
+            <ion-icon name="receipt-outline" class="hub-card__icon"></ion-icon>
+            <h3>My Orders</h3>
+            <p>Track your past and current orders.</p>
+          </a>
+
+          <button class="hub-card hub-card--logout" (click)="logout()">
+            <ion-icon name="log-out-outline" class="hub-card__icon hub-card__icon--danger"></ion-icon>
+            <h3>Sign Out</h3>
+            <p>Log out of your account.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Section Operational Tools -->
+      @if (canManageDatabase || isAdmin) {
+        <div class="account-section">
+          <div class="account-section__header">
+            <h2>Operational Tools</h2>
+            <p>Restricted tools for database and user management.</p>
+          </div>
+
+          <div class="account-hub-grid">
+            <a class="hub-card" routerLink="/admin/orders">
+              <ion-icon name="clipboard-outline" class="hub-card__icon"></ion-icon>
+              <h3>Manage Orders</h3>
+              <p>Review and update customer orders.</p>
+            </a>
+
+            @if (canManageDatabase) {
+              <a class="hub-card" routerLink="/admin/database">
+                <ion-icon name="server-outline" class="hub-card__icon"></ion-icon>
+                <h3>Manage Database</h3>
+                <p>Manage products and ingredients.</p>
+              </a>
+            }
+
+            @if (isAdmin) {
+              <a class="hub-card" routerLink="/admin/users">
+                <ion-icon name="people-outline" class="hub-card__icon"></ion-icon>
+                <h3>Manage Users</h3>
+                <p>Activate users and manage moderator access.</p>
+              </a>
+            }
+          </div>
+        </div>
+      }
+
+      @if (activeSection === 'profile') {
+        <div class="account-section__header">
+          <h2>Account Settings</h2>
+          <p>Update personal details, default delivery address and password from one section.</p>
+        </div>
+
+        <div class="account-grid">
+          <div class="account-card">
+            <h2>Profile Details</h2>
+
+            <div class="field">
+              <label>Email</label>
+              <input
+                type="email"
+                [value]="currentUser?.email ?? ''"
+                readonly
+              />
+            </div>
+
+            <div class="field">
+              <label>First name</label>
+              <input type="text" [(ngModel)]="firstName" />
+            </div>
+
+            <div class="field">
+              <label>Last name</label>
+              <input type="text" [(ngModel)]="lastName" />
+            </div>
+
+            <div class="field">
+              <label>Phone</label>
+              <input type="text" [(ngModel)]="phone" />
+            </div>
+
+            <p class="field-group-label">Delivery Address</p>
+
+            <div class="field">
+              <label>Delivery Type</label>
+              <select [(ngModel)]="deliveryAddress.deliveryType">
+                <option value="RESIDENTIAL">Residential</option>
+                <option value="BUSINESS">Business</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Address Line 1</label>
+              <input type="text" [(ngModel)]="deliveryAddress.addressLine1" />
+            </div>
+
+            <div class="field">
+              <label>Address Line 2</label>
+              <input type="text" [(ngModel)]="deliveryAddress.addressLine2" />
+            </div>
+
+            <div class="field">
+              <label>Suburb</label>
+              <input type="text" [(ngModel)]="deliveryAddress.suburb" />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label>State</label>
+                <select [(ngModel)]="deliveryAddress.state">
+                  <option value="">Select...</option>
+                  @for (s of australianStates; track s) {
+                    <option [value]="s">{{ s }}</option>
+                  }
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Postcode</label>
+                <input type="text" [(ngModel)]="deliveryAddress.postcode" maxlength="4" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Delivery Notes</label>
+              <textarea rows="3" [(ngModel)]="deliveryAddress.deliveryNotes"></textarea>
+            </div>
+
+            <div class="form-row">
+              <button
+                class="account-btn account-btn--ghost"
+                type="button"
+                (click)="resetProfile()"
+                [disabled]="savingProfile() || !isProfileDirty()"
+              >
+                Cancel
+              </button>
+
+              <button
+                class="account-btn"
+                (click)="saveProfile()"
+                [disabled]="savingProfile() || !isProfileDirty() || !isProfileValid()"
+              >
+                @if (savingProfile()) {
+                  <span class="btn-loading">
+                    <span class="spinner"></span>
+                    Saving...
+                  </span>
+                } @else {
+                  Save Changes
+                }
+              </button>
+            </div>
+          </div>
+
+          <div id="change-password" class="account-card">
+            <h2>Change Password</h2>
+
+            <div class="field">
+              <label>Current password</label>
+              <div class="password-wrapper">
+                <input
+                  [type]="showCurrentPassword() ? 'text' : 'password'"
+                  [(ngModel)]="currentPassword"
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  (click)="showCurrentPassword.set(!showCurrentPassword())"
+                  tabindex="-1"
+                >
+                  <ion-icon [name]="showCurrentPassword() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>New password</label>
+              <div class="password-wrapper">
+                <input
+                  [type]="showNewPassword() ? 'text' : 'password'"
+                  [(ngModel)]="newPassword"
+                />
+                <button
+                  type="button"
+                  class="password-toggle"
+                  (click)="showNewPassword.set(!showNewPassword())"
+                  tabindex="-1"
+                >
+                  <ion-icon [name]="showNewPassword() ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+                </button>
+              </div>
+            </div>
+
+            <p class="account-hint">
+              Use at least 10 characters, including uppercase, lowercase, number and special character.
+            </p>
+
+            <button
+              class="account-btn"
+              (click)="savePassword()"
+              [disabled]="savingPassword() || !isPasswordDirty() || !isPasswordValid()"
+            >
+              @if (savingPassword()) {
+                <span class="btn-loading">
+                  <span class="spinner"></span>
+                  Updating...
+                </span>
+              } @else {
+                Update Password
+              }
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <app-home-footer/>
+</ion-content>

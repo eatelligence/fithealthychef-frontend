@@ -1,0 +1,269 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+
+  <section class="admin-orders-page">
+    <div class="admin-orders-page__container">
+      <button class="back-link-btn" (click)="goBackToAccount()">
+        Back to Account
+      </button>
+
+      <div class="admin-orders-page__hero">
+        <p class="admin-orders-page__eyebrow">Moderator / Admin</p>
+        <h1>Manage Orders</h1>
+      </div>
+
+      <div class="admin-orders-filters">
+        <div class="field">
+          <label>Search</label>
+          <input
+            type="text"
+            [(ngModel)]="filters.query"
+            placeholder="Order ID, email, customer name"
+          />
+        </div>
+
+        <div class="field">
+          <label>Status</label>
+          <select [(ngModel)]="filters.status">
+            <option value="ALL">All</option>
+            @for (status of statusOptions; track status) {
+              <option [value]="status">{{ getStatusLabel(status) }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Payment Status</label>
+          <select [(ngModel)]="filters.paymentStatus">
+            <option value="ALL">All</option>
+            @for (status of paymentStatusOptions; track status) {
+              <option [value]="status">{{ getStatusLabel(status) }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Manual Override</label>
+          <select [(ngModel)]="filters.manualOverride">
+            <option value="ALL">All</option>
+            <option value="ON">Enabled</option>
+            <option value="OFF">Disabled</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Automation State</label>
+          <select [(ngModel)]="filters.automationState">
+            <option value="ALL">All</option>
+            <option value="ENABLED">Enabled</option>
+            <option value="DISABLED">Disabled</option>
+          </select>
+        </div>
+      </div>
+
+      @if (loading) {
+        <p>Loading orders...</p>
+      } @else if (!filteredOrders.length) {
+        <p>No orders found.</p>
+      } @else {
+        <p class="admin-orders-page__count">{{ filteredOrders.length }} order(s) found</p>
+
+        <div class="admin-orders-list">
+          @for (order of filteredOrders; track trackByOrderId($index, order)) {
+            <article class="admin-order-card">
+              <div class="admin-order-card__top">
+                <div>
+                  <strong>Order #{{ order.id }}</strong>
+                  <p>{{ order.firstName }} {{ order.lastName }} - {{ order.email }}</p>
+                  <p>Created: {{ formatDate(order.createdAt) }}</p>
+                </div>
+
+                <div class="role-badges">
+                  <span class="role-badge role-badge--moderator">Order: {{ getStatusLabel(order.status) }}</span>
+                  <span class="role-badge role-badge--user">Payment: {{ getStatusLabel(order.paymentStatus) }}</span>
+
+                  @if (order.manualOverride) {
+                    <span class="role-badge role-badge--admin">Manual Override</span>
+                  } @else if (order.automationEnabled) {
+                    <span class="role-badge">Automation Enabled</span>
+                  } @else {
+                    <span class="role-badge role-badge--admin">Automation Disabled</span>
+                  }
+                </div>
+              </div>
+
+              <div class="admin-order-card__meta">
+                <div>
+                  <strong>Delivery Date</strong>
+                  <p>{{ formatDate(order.deliveryDate || null) }}</p>
+                </div>
+
+                <div>
+                  <strong>Delivery Rule</strong>
+                  <p>{{ order.deliveryRuleName || '-' }}</p>
+                </div>
+
+                <div>
+                  <strong>Tracking Ref</strong>
+                  <p>{{ order.externalDeliveryReference || '-' }}</p>
+                </div>
+
+                <div>
+                  <strong>Total</strong>
+                  <p>${{ order.totalAmount | number:'1.2-2' }}</p>
+                </div>
+              </div>
+
+              <div class="admin-order-card__items">
+                <strong>Items</strong>
+                <div class="admin-order-card__items-list">
+                  @for (item of order.items; track $index) {
+                    <p>
+                      {{ item.productNameSnapshot }} x {{ item.quantity }}
+                      - {{ item.purchaseMode }}
+                    </p>
+                  }
+                </div>
+              </div>
+
+              <div class="admin-order-card__delivery">
+                <strong>Delivery Address</strong>
+                @if (order.deliveryAddress) {
+                  <p>
+                    {{ order.deliveryAddress.addressLine1 }}
+                    @if (order.deliveryAddress.addressLine2) {
+                      , {{ order.deliveryAddress.addressLine2 }}
+                    }
+                    , {{ order.deliveryAddress.suburb }}
+                    , {{ order.deliveryAddress.state }}
+                    , {{ order.deliveryAddress.postcode }}
+                  </p>
+                  <p>{{ order.deliveryAddress.deliveryType }}</p>
+                  @if (order.deliveryAddress.deliveryNotes) {
+                    <p>Notes: {{ order.deliveryAddress.deliveryNotes }}</p>
+                  }
+                } @else {
+                  <p>No delivery address saved.</p>
+                }
+              </div>
+
+              <div class="admin-order-card__edit-grid">
+                <div class="field">
+                  <label>Status</label>
+                  <select [(ngModel)]="getDraft(order.id).status">
+                    @for (status of statusOptions; track status) {
+                      <option [value]="status">{{ getStatusLabel(status) }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Payment Status</label>
+                  <select [(ngModel)]="getDraft(order.id).paymentStatus">
+                    @for (status of paymentStatusOptions; track status) {
+                      <option [value]="status">{{ getStatusLabel(status) }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label>Internal Notes</label>
+                  <textarea
+                    rows="4"
+                    [(ngModel)]="getDraft(order.id).internalNotes"
+                    placeholder="Internal notes for staff only"
+                  ></textarea>
+                </div>
+
+                <div class="field">
+                  <label>Automation Controls</label>
+                  <div class="option-grid">
+                    <button
+                      type="button"
+                      class="option-chip"
+                      [class.option-chip--selected]="getDraft(order.id).manualOverride"
+                      (click)="getDraft(order.id).manualOverride = !getDraft(order.id).manualOverride"
+                    >
+                      <span>Manual Override</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      class="option-chip"
+                      [class.option-chip--selected]="getDraft(order.id).automationEnabled"
+                      (click)="getDraft(order.id).automationEnabled = !getDraft(order.id).automationEnabled"
+                    >
+                      <span>
+                        {{ getDraft(order.id).automationEnabled ? 'Automation Enabled' : 'Automation Disabled' }}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="admin-order-card__actions">
+                <button
+                  class="admin-btn"
+                  [disabled]="savingByOrderId[order.id]"
+                  (click)="saveOrder(order)"
+                >
+                  {{ savingByOrderId[order.id] ? 'Saving...' : 'Update Order' }}
+                </button>
+
+                <button
+                  class="admin-btn admin-btn--secondary"
+                  [disabled]="savingByOrderId[order.id]"
+                  (click)="resetOrder(order)"
+                >
+                  Reset
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (overrideModalOpen) {
+    <div class="override-modal-backdrop">
+      <div class="override-modal">
+        <div class="override-modal__content">
+          <p class="override-modal__eyebrow">Manual Order Override</p>
+          <h2>Confirm Manual Update</h2>
+          <p>
+            You are about to manually update this order. This will disable automated
+            order management for this order until re-enabled.
+          </p>
+
+          @if (pendingOverrideOrder) {
+            <div class="override-modal__order-ref">
+              <strong>Order:</strong> #{{ pendingOverrideOrder.id }}
+            </div>
+          }
+
+          <div class="override-modal__actions">
+            <button
+              type="button"
+              class="admin-btn admin-btn--secondary"
+              (click)="cancelManualOverride()"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              class="admin-btn"
+              (click)="confirmManualOverride()"
+            >
+              Confirm Override
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <app-home-footer />
+</ion-content>

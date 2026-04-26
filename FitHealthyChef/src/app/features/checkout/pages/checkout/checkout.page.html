@@ -1,0 +1,238 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+
+  <section class="checkout-page">
+    <div class="checkout-page__container">
+      <div class="checkout-page__hero">
+        <p class="checkout-page__eyebrow">Checkout</p>
+        <h1>Complete Your Order</h1>
+        <p class="checkout-page__subtitle">Address, delivery preview, order summary and place order.</p>
+      </div>
+
+      @if (loading) {
+        <p>Loading checkout...</p>
+      } @else if (!cart || !cart.items.length) {
+        <p>Your cart is empty.</p>
+      } @else {
+        <div class="checkout-page__grid">
+          <div class="checkout-form-card">
+            <p class="card-step">Address</p>
+            <h2>Delivery Details</h2>
+
+            <div class="purchase-type">
+              <button
+                type="button"
+                class="purchase-type__btn"
+                [class.purchase-type__btn--active]="deliveryAddress.deliveryType === 'RESIDENTIAL'"
+                (click)="deliveryAddress.deliveryType = 'RESIDENTIAL'; checkDeliveryAvailability()"
+              >
+                Residential
+              </button>
+
+              <button
+                type="button"
+                class="purchase-type__btn"
+                [class.purchase-type__btn--active]="deliveryAddress.deliveryType === 'BUSINESS'"
+                (click)="deliveryAddress.deliveryType = 'BUSINESS'; checkDeliveryAvailability()"
+              >
+                Business
+              </button>
+            </div>
+
+            <div class="checkout-grid checkout-grid--compact">
+              <div class="field">
+                <label>First Name</label>
+                <input type="text" [(ngModel)]="firstName" />
+              </div>
+
+              <div class="field">
+                <label>Last Name</label>
+                <input type="text" [(ngModel)]="lastName" />
+              </div>
+
+              <div class="field">
+                <label>Email</label>
+                <input type="email" [(ngModel)]="email" />
+              </div>
+
+              <div class="field">
+                <label>Phone</label>
+                <input type="text" [(ngModel)]="phone" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Address Line 1</label>
+              <input type="text" [(ngModel)]="deliveryAddress.addressLine1" />
+            </div>
+
+            <div class="field">
+              <label>Address Line 2</label>
+              <input type="text" [(ngModel)]="deliveryAddress.addressLine2" />
+            </div>
+
+            <div class="checkout-grid checkout-grid--compact">
+              <div class="field">
+                <label>Suburb</label>
+                <input type="text" [(ngModel)]="deliveryAddress.suburb" />
+              </div>
+
+              <div class="field">
+                <label>State</label>
+                <input type="text" [(ngModel)]="deliveryAddress.state" />
+              </div>
+
+              <div class="field">
+                <label>Postcode</label>
+                <input type="text" [(ngModel)]="deliveryAddress.postcode" (change)="checkDeliveryAvailability()" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Delivery Notes</label>
+              <textarea rows="4" [(ngModel)]="deliveryAddress.deliveryNotes"></textarea>
+            </div>
+
+            <div class="field">
+              <label>Delivery Date</label>
+              <input
+                type="date"
+                [(ngModel)]="deliveryDate"
+                (change)="checkDeliveryAvailability()"
+              />
+            </div>
+
+            <button
+              type="button"
+              class="option-chip"
+              [class.option-chip--selected]="saveAddressToProfile"
+              (click)="saveAddressToProfile = !saveAddressToProfile"
+            >
+              <span class="option-chip__mark"></span>
+              <span>Save this delivery address to my profile</span>
+            </button>
+          </div>
+
+          <div class="checkout-summary-card">
+            <p class="card-step">Summary</p>
+            <h2>Order Summary</h2>
+
+            @if (checkingDelivery) {
+              <div class="cart-info">Checking delivery availability...</div>
+            } @else if (deliveryCheckResult) {
+              @if (deliveryCheckResult.available) {
+                <div class="cart-info">
+                  {{ deliveryCheckResult.message }}
+                  <br />
+                  Fee: ${{ deliveryCheckResult.deliveryFee | number:'1.2-2' }}
+                  @if (deliveryCheckResult.cutoffTime) {
+                    <br />
+                    Cutoff: {{ deliveryCheckResult.cutoffTime }}
+                  }
+                  @if (deliveryCheckResult.boxCount > 0) {
+                    <br />
+                    Boxes: {{ deliveryCheckResult.boxCount }}
+                    @if (deliveryCheckResult.extraBoxes > 0) {
+                      ({{ deliveryCheckResult.extraBoxes }} extra)
+                    }
+                  }
+                </div>
+              } @else {
+                <div class="cart-warning">
+                  {{ deliveryCheckResult.message }}
+                </div>
+              }
+            }
+
+            <div class="checkout-items">
+              @for (item of cart.items; track $index) {
+                <article class="checkout-item">
+                  <div>
+                    <strong>{{ item.productNameSnapshot }}</strong>
+                    <p>{{ getItemTypeLabel(item.itemType) }}</p>
+                    <p>{{ item.purchaseMode === 'SUBSCRIPTION' ? 'Subscription' : 'One-off' }}</p>
+                    @if (item.subscriptionDurationWeeks) {
+                      <p>{{ item.subscriptionDurationWeeks }} week plan</p>
+                    }
+                    <p>Qty: {{ item.quantity }}</p>
+                  </div>
+
+                  <div class="checkout-item__price">
+                    ${{ item.finalLineAmount | number:'1.2-2' }}
+                  </div>
+                </article>
+              }
+            </div>
+
+            @if (!meetsMinimumOrder) {
+              <div class="cart-warning">
+                Add {{ remainingItemsToMinimum }} more item(s) to reach the minimum order of 6.
+              </div>
+            } @else {
+              <div class="cart-info">
+                Minimum order reached. You can proceed.
+              </div>
+            }
+
+            <div class="order-summary-card">
+              <div class="order-summary-card__row">
+                <span>Subtotal</span>
+                <strong>${{ cart.subtotalAmount | number:'1.2-2' }}</strong>
+              </div>
+
+              @if (cart.subscriptionDiscountAmount > 0) {
+                <div class="order-summary-card__row order-summary-card__row--discount">
+                  <span>Subscription discount</span>
+                  <strong>- ${{ cart.subscriptionDiscountAmount | number:'1.2-2' }}</strong>
+                </div>
+              }
+
+              @if (cart.promoDiscountAmount > 0) {
+                <div class="order-summary-card__row order-summary-card__row--discount">
+                  <span>Promo discount</span>
+                  <strong>- ${{ cart.promoDiscountAmount | number:'1.2-2' }}</strong>
+                </div>
+              }
+
+              <div class="order-summary-card__row">
+                <span>Cart total</span>
+                <strong>${{ cart.totalAmount | number:'1.2-2' }}</strong>
+              </div>
+
+              @if (deliveryCheckResult?.available) {
+                <div class="order-summary-card__row">
+                  <span>Delivery Fee</span>
+                  <strong>${{ deliveryCheckResult?.deliveryFee | number:'1.2-2' }}</strong>
+                </div>
+
+                @if ((deliveryCheckResult?.deliverySurcharge ?? 0) > 0) {
+                  <div class="order-summary-card__row">
+                    <span>Extra Box Surcharge</span>
+                    <strong>${{ deliveryCheckResult?.deliverySurcharge | number:'1.2-2' }}</strong>
+                  </div>
+                }
+              }
+
+              <div class="order-summary-card__row order-summary-card__row--total">
+                <span>Final total</span>
+                <strong>${{ finalTotal | number:'1.2-2' }}</strong>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="primary-cta"
+              [disabled]="!meetsMinimumOrder || !isDeliveryFormValid || !deliveryCheckResult?.available || placingOrder"
+              (click)="placeOrder()"
+            >
+              {{ placingOrder ? 'Placing Order...' : 'Place Order' }}
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <app-home-footer />
+</ion-content>

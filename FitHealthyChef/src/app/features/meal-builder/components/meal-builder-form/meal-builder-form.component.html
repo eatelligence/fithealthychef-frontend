@@ -1,0 +1,247 @@
+<div class="meal-builder-form">
+  <div class="meal-builder-progress">
+    <div class="meal-builder-progress__top">
+      <strong>Meal Setup Progress</strong>
+      <span>{{ completionPercent }}%</span>
+    </div>
+    <div class="meal-builder-progress__bar">
+      <span [style.width.%]="completionPercent"></span>
+    </div>
+    <div class="meal-builder-progress__summary">
+      <span>Protein: {{ getIngredientNameById(proteinId) || 'Not selected' }}</span>
+      <span>
+        Side:
+        @if (sideOneId || sideTwoId) {
+          {{ getIngredientNameById(sideOneId) || getIngredientNameById(sideTwoId) }}
+        } @else {
+          Not selected
+        }
+      </span>
+      <span>Sauce: {{ getIngredientNameById(sauceId) || 'No sauce' }}</span>
+    </div>
+  </div>
+
+  <div class="builder-accordion">
+    <div class="builder-section">
+      <button type="button" class="builder-section__header" (click)="toggleSection('PROTEIN')">
+        <span>Protein</span>
+      </button>
+
+      @if (activeSection === 'PROTEIN') {
+        <div class="builder-section__body">
+          <div class="protein-filter-row">
+            @for (filter of proteinFilters; track filter) {
+              <button
+                type="button"
+                class="protein-filter-chip"
+                [class.protein-filter-chip--active]="selectedProteinFilter === filter"
+                (click)="setProteinFilter(filter)"
+              >
+                {{ filter }}
+              </button>
+            }
+          </div>
+
+          <div class="meal-builder-grid">
+            <div class="field">
+              <label>Choose protein</label>
+              <select [(ngModel)]="proteinId" (change)="onSelectionChange('protein')">
+                @for (protein of filteredProteins; track protein.id) {
+                  <option [value]="protein.id">{{ protein.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Portion</label>
+              <select [(ngModel)]="proteinGrams" (change)="onSelectionChange()">
+                @for (grams of portionOptions; track grams) {
+                  <option [ngValue]="grams">{{ grams }}g</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          @if (proteinId) {
+            <div class="ingredient-preview">
+              @for (protein of filteredProteins; track protein.id) {
+                @if (protein.id === proteinId) {
+                  <div class="ingredient-preview__content">
+                    <p class="ingredient-preview__description">
+                      {{ protein.description }}
+                    </p>
+
+                    @if (protein.tags.length) {
+                      <div class="ingredient-tags">
+                        @for (tag of protein.tags; track tag) {
+                          <span class="ingredient-tag">
+                            @if (getIngredientTagIcon(tag)) {
+                              <img
+                                [src]="getIngredientTagIcon(tag)"
+                                [alt]="tag"
+                                class="ingredient-tag__icon"
+                              />
+                            }
+                            <span>{{ tag }}</span>
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="builder-section">
+      <button type="button" class="builder-section__header" (click)="toggleSection('SIDE')">
+        <span>Sides</span>
+      </button>
+
+      @if (activeSection === 'SIDE') {
+        <div class="builder-section__body">
+          <h3>First side</h3>
+
+          <div class="meal-builder-grid">
+            <div class="field">
+              <label>Choose side</label>
+              <select [(ngModel)]="sideOneId" (change)="onSelectionChange('sideOne')">
+                @for (side of sides; track side.id) {
+                  <option [value]="side.id">{{ side.name }}</option>
+                }
+              </select>
+            </div>
+
+              <div class="field">
+                <label>Portion</label>
+                <select [(ngModel)]="sideOneGrams" (change)="onSelectionChange()">
+                  @for (grams of portionOptions; track grams) {
+                  <option [ngValue]="grams">{{ grams }}g</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <div class="meal-builder-section">
+            <h3>Second side</h3>
+
+            <div class="meal-builder-grid">
+              <div class="field">
+                <label>Choose side</label>
+                <select [(ngModel)]="sideTwoId" (change)="onSelectionChange('sideTwo')">
+                  <option value="">No second side</option>
+
+                  @for (side of sides; track side.id) {
+                    @if (side.id !== sideOneId) {
+                      <option [value]="side.id">{{ side.name }}</option>
+                    }
+                  }
+                </select>
+              </div>
+
+              <div class="field">
+                <label>Portion</label>
+                <select [(ngModel)]="sideTwoGrams" (change)="onSelectionChange()">
+                  @for (grams of portionOptions; track grams) {
+                    <option [ngValue]="grams">{{ grams }}g</option>
+                  }
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="builder-section">
+      <button type="button" class="builder-section__header" (click)="toggleSection('SAUCE')">
+        <span>Sauce</span>
+      </button>
+
+      @if (activeSection === 'SAUCE') {
+        <div class="builder-section__body">
+          <div class="meal-builder-grid">
+            <div class="field">
+              <label>Choose sauce</label>
+              <select [(ngModel)]="sauceId" (change)="onSelectionChange('sauce')">
+                <option value="">No sauce</option>
+                @for (sauce of sauces; track sauce.id) {
+                  <option [value]="sauce.id">{{ sauce.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Qty</label>
+              <div class="quantity-control">
+                <button
+                  type="button"
+                  (click)="decreaseSauceQuantity()"
+                  [disabled]="!sauceId || sauceQuantity <= 1"
+                >
+                  -
+                </button>
+                <input
+                  type="number"
+                  min="1"
+                  [ngModel]="sauceQuantity"
+                  (ngModelChange)="onSauceQuantityInput($event)"
+                  [disabled]="!sauceId"
+                />
+                <button
+                  type="button"
+                  (click)="increaseSauceQuantity()"
+                  [disabled]="!sauceId"
+                >
+                  +
+                </button>
+              </div>
+
+              @if (selectedSauce?.gramsPerQty) {
+                <small>{{ selectedSauce?.gramsPerQty }}g per qty</small>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <div class="builder-section">
+      <button type="button" class="builder-section__header" (click)="toggleSection('EXTRA')">
+        <span>Extras</span>
+      </button>
+
+      @if (activeSection === 'EXTRA') {
+        <div class="builder-section__body">
+          @if (extras.length > 0) {
+            <div class="extras-grid">
+              @for (extra of extras; track extra.id) {
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="isExtraSelected(extra.id)"
+                  (click)="onExtraToggle(extra.id, !isExtraSelected(extra.id))"
+                >
+                  <span>{{ extra.name }}</span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="meal-builder-status">
+    @if (calculating) {
+      <span>Updating meal values...</span>
+    } @else if (errorMessage) {
+      <span class="meal-builder-status__error">{{ errorMessage }}</span>
+    } @else if (!proteinId || (!sideOneId && !sideTwoId)) {
+      <span>Select at least 1 protein and 1 side to calculate your meal.</span>
+    }
+  </div>
+</div>

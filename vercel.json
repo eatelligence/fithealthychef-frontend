@@ -1,0 +1,7 @@
+{
+  "buildCommand": "cd FitHealthyChef && npm install && npm run build",
+  "outputDirectory": "FitHealthyChef/www",
+  "rewrites": [
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

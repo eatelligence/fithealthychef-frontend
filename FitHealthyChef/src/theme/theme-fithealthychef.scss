@@ -1,0 +1,145 @@
+// ============================================================
+// TT CHOCOLATES — Full family (from assets/fonts/tt-chocolates/)
+// ============================================================
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates ExtraLight.otf') format('opentype');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates ExtraLight Italic.otf') format('opentype');
+  font-weight: 200;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates Light.otf') format('opentype');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates Light Italic.otf') format('opentype');
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates Italic.otf') format('opentype');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates Medium.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates Medium Italic.otf') format('opentype');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates DemiBold.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates DemiBold Italic.otf') format('opentype');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates Bold.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates Bold Italic.otf') format('opentype');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates ExtraBold.otf') format('opentype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'TT Chocolates';
+  src: url('../assets/fonts/tt-chocolates/TT Chocolates ExtraBold Italic.otf') format('opentype');
+  font-weight: 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+// Keep legacy alias for backward compatibility (wordmark/logo usage)
+@font-face {
+  font-family: 'Chocolate Regular';
+  src: url('../assets/fonts/chocolate/TT Chocolates Regular.otf') format('truetype');
+  font-display: swap;
+}
+
+:root {
+  // Disable selection (Ionic app behaviour)
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+  outline: 0;
+
+  // Font rendering
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+
+  // Global font — full TT Chocolates family
+  --ion-font-family: 'TT Chocolates', sans-serif;
+}
+
+.svgWhite {
+  filter: invert(100%) sepia(0%) saturate(5%) hue-rotate(162deg) brightness(103%) contrast(103%);
+}

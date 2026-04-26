@@ -1,0 +1,69 @@
+<article class="shop-card">
+  <div class="shop-card__image">
+    <span class="shop-card__type-badge">{{ productTypeLabel }}</span>
+    <span class="shop-card__image-title">Product Image</span>
+
+    <div class="shop-card__macro-overlay">
+      <span>
+        <strong>{{ product.calories ?? 0 }}</strong>
+        <small>kcal</small>
+      </span>
+      <span>
+        <strong>{{ product.protein ?? 0 }}g</strong>
+        <small>protein</small>
+      </span>
+      <span>
+        <strong>{{ product.carbs ?? 0 }}g</strong>
+        <small>carbs</small>
+      </span>
+      <span>
+        <strong>{{ product.fats ?? 0 }}g</strong>
+        <small>fats</small>
+      </span>
+    </div>
+  </div>
+
+  <div class="shop-card__body">
+    <h3>{{ product.name }}</h3>
+    <p class="shop-card__description">{{ product.description }}</p>
+    <p class="shop-card__price">${{ product.basePrice | number:'1.2-2' }}</p>
+
+    @if (product.tags.length) {
+      <div class="shop-card__tags">
+        @for (tag of product.tags.slice(0, 3); track tag) {
+          <span>{{ tag }}</span>
+        }
+      </div>
+    }
+
+    @if (product.type === 'BUNDLE' && product.bundleMealCount) {
+      <p class="shop-card__bundle-note">{{ product.bundleMealCount }} meal bundle</p>
+    }
+
+    @if (canQuickAdd) {
+      <div class="shop-card__quick-add">
+        <div class="shop-card__quantity" aria-label="Quantity">
+          <button type="button" (click)="decreaseQuantity()" [disabled]="quantity <= 1">-</button>
+          <span>{{ quantity }}</span>
+          <button type="button" (click)="increaseQuantity()">+</button>
+        </div>
+
+        <button
+          type="button"
+          class="shop-card__add-btn"
+          [disabled]="addingToCart"
+          (click)="addToCart()"
+        >
+          {{ addingToCart ? 'Adding...' : 'Add' }}
+        </button>
+      </div>
+    }
+
+    <a
+      class="shop-card__cta"
+      [routerLink]="productLink"
+    >
+      {{ detailCtaLabel }}
+    </a>
+  </div>
+</article>

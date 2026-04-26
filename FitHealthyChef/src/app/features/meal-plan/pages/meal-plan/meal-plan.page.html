@@ -1,0 +1,280 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+
+  <section class="meal-plan-page">
+    <div class="meal-plan-page__container">
+      <div class="meal-plan-page__hero">
+        <p class="meal-plan-page__eyebrow">Meal Plan</p>
+        <h1>Build your guided bundle funnel</h1>
+        <p class="meal-plan-page__subtitle">
+          Pick a goal, refine the bundle recommendations step by step, then choose the subscription frequency before adding the plan to cart.
+        </p>
+      </div>
+
+      <div class="meal-plan-steps">
+        @for (stepNumber of [1, 2, 3, 4]; track stepNumber) {
+          <button
+            type="button"
+            class="meal-plan-step"
+            [class.meal-plan-step--active]="step === stepNumber"
+            [class.meal-plan-step--done]="step > stepNumber"
+            (click)="goToStep($any(stepNumber))"
+          >
+            <span>{{ stepNumber }}</span>
+            <strong>
+              @switch (stepNumber) {
+                @case (1) { Goal }
+                @case (2) { Filters }
+                @case (3) { Bundles }
+                @default { Frequency }
+              }
+            </strong>
+          </button>
+        }
+      </div>
+
+      @if (loading) {
+        <div class="meal-plan-state">Loading meal plan options...</div>
+      } @else if (error) {
+        <div class="meal-plan-state meal-plan-state--error">{{ error }}</div>
+      } @else {
+        <div class="meal-plan-card">
+          @if (step === 1) {
+            <div class="meal-plan-card__header">
+              <p class="card-step">Step 1</p>
+              <h2>Choose your primary goal</h2>
+              <p>The goal drives filtering on bundle recommendations. Sports remains inside this same funnel.</p>
+            </div>
+
+            <div class="meal-plan-option-grid">
+              @for (goal of goalOptions; track goal.value) {
+                <button
+                  type="button"
+                  class="meal-plan-option"
+                  [class.meal-plan-option--active]="selectedGoal === goal.value"
+                  (click)="setGoal(goal.value)"
+                >
+                  <strong>{{ goal.label }}</strong>
+                  <span>{{ goal.description }}</span>
+                </button>
+              }
+            </div>
+
+            <div class="meal-plan-actions">
+              <button type="button" class="primary-cta" (click)="goToStep(2)">Continue</button>
+            </div>
+          }
+
+          @if (step === 2) {
+            <div class="meal-plan-card__header">
+              <p class="card-step">Step 2</p>
+              <h2>Set preferences and guided tags</h2>
+              <p>Use sports, recovery and nutrition tags to progressively refine the bundle choice.</p>
+            </div>
+
+            <div class="meal-plan-option-grid">
+              @for (preference of preferenceOptions; track preference.value) {
+                <button
+                  type="button"
+                  class="meal-plan-option"
+                  [class.meal-plan-option--active]="selectedPreference === preference.value"
+                  (click)="setPreference(preference.value)"
+                >
+                  <strong>{{ preference.label }}</strong>
+                  <span>{{ preference.description }}</span>
+                </button>
+              }
+            </div>
+
+            <div class="meal-plan-tags">
+              @for (tag of guidedTags; track tag.value) {
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="selectedTags.includes(tag.value)"
+                  (click)="toggleTag(tag.value)"
+                >
+                  <span>{{ tag.label }}</span>
+                </button>
+              }
+            </div>
+
+            <div class="meal-plan-actions">
+              <button type="button" class="secondary-cta" (click)="goToStep(1)">Back</button>
+              <button type="button" class="primary-cta" (click)="continueToRecommendations()">Show Bundles</button>
+            </div>
+          }
+
+          @if (step === 3) {
+            <div class="meal-plan-card__header">
+              <p class="card-step">Step 3</p>
+              <h2>Recommended bundles</h2>
+              <p>{{ recommendedBundles.length }} option(s) matched your funnel.</p>
+            </div>
+
+            @if (!recommendedBundles.length) {
+              <div class="meal-plan-state">No bundle recommendations match the current goal and filters.</div>
+            } @else {
+              <div class="recommendation-group">
+                <div class="recommendation-group__header">
+                  <h3>Recommended Bundles</h3>
+                  <p>Curated plans ranked by the selected funnel.</p>
+                </div>
+
+                <div class="recommendation-grid">
+                  @for (product of recommendedBundles; track product.id) {
+                    <button
+                      type="button"
+                      class="recommendation-card"
+                      [class.recommendation-card--active]="selectedBundle?.id === product.id"
+                      (click)="selectRecommendation(product)"
+                    >
+                      <span class="recommendation-card__pill">Bundle</span>
+                      <strong>{{ product.name }}</strong>
+                      <p>{{ product.description }}</p>
+                      <div class="recommendation-card__meta">
+                        <span>${{ product.basePrice | number:'1.2-2' }}</span>
+                        <span>{{ product.bundleMealCount ?? product.bundledProductIds.length }} meals</span>
+                      </div>
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+
+            <div class="meal-plan-actions">
+              <button type="button" class="secondary-cta" (click)="goToStep(2)">Back</button>
+              <button type="button" class="primary-cta" [disabled]="!selectedBundle" (click)="continueToFinalStep()">
+                Continue with Bundle
+              </button>
+            </div>
+          }
+
+          @if (step === 4 && selectedBundle) {
+            <div class="meal-plan-card__header">
+              <p class="card-step">Step 4</p>
+              <h2>Choose your bundle frequency</h2>
+              <p>Select the subscription cadence directly in the funnel, then move the bundle into cart.</p>
+            </div>
+
+            <div class="meal-plan-final-grid">
+              <div class="meal-plan-preview">
+                <span class="recommendation-card__pill">Bundle</span>
+                <h3>{{ selectedBundle.name }}</h3>
+                <p>{{ selectedBundle.description }}</p>
+
+                <div class="meal-plan-preview__stats">
+                  <span>{{ selectedBundle.bundleMealCount ?? selectedBundle.bundledProductIds.length }} meals</span>
+                  <span>${{ selectedBundle.basePrice | number:'1.2-2' }}</span>
+                  <span>{{ selectedPurchaseMode === 'SUBSCRIPTION' ? 'Subscription eligible' : 'One-off only' }}</span>
+                </div>
+
+                @if (selectedBundleMeals.length) {
+                  <div class="meal-plan-includes">
+                    <h3>Included Meals</h3>
+                    <div class="meal-plan-tags meal-plan-tags--compact">
+                      @for (meal of selectedBundleMeals; track meal.id) {
+                        <span class="option-chip option-chip--selected">{{ meal.name }}</span>
+                      }
+                    </div>
+                  </div>
+                }
+
+                @if (selectedBundleTags.length) {
+                  <div class="meal-plan-tags meal-plan-tags--compact">
+                    @for (tag of selectedBundleTags; track tag) {
+                      <span class="option-chip option-chip--selected">{{ tag }}</span>
+                    }
+                  </div>
+                }
+
+                @if (frequencyOptions.length) {
+                  <div class="meal-plan-frequency">
+                    <label>Meal Frequency</label>
+                    <div class="meal-plan-option-grid meal-plan-option-grid--compact">
+                      @for (option of frequencyOptions; track option.value) {
+                        <button
+                          type="button"
+                          class="meal-plan-option"
+                          [class.meal-plan-option--active]="selectedFrequencyWeeks === option.value"
+                          (click)="setFrequency(option.value)"
+                        >
+                          <strong>{{ option.label }}</strong>
+                          <span>{{ option.description }}</span>
+                        </button>
+                      }
+                    </div>
+                  </div>
+                }
+
+                <div class="quantity-row">
+                  <label>Quantity</label>
+                  <div class="quantity-control">
+                    <button type="button" (click)="decreaseQuantity()">-</button>
+                    <span>{{ quantity }}</span>
+                    <button type="button" (click)="increaseQuantity()">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="meal-plan-summary">
+                <div class="order-summary-card">
+                  <div class="order-summary-card__row">
+                    <span>Route</span>
+                    <strong>Bundle Funnel</strong>
+                  </div>
+
+                  <div class="order-summary-card__row">
+                    <span>Purchase mode</span>
+                    <strong>{{ selectedPurchaseMode === 'SUBSCRIPTION' ? 'Subscription' : 'One-off' }}</strong>
+                  </div>
+
+                  @if (selectedPurchaseMode === 'SUBSCRIPTION') {
+                    <div class="order-summary-card__row">
+                      <span>Frequency</span>
+                      <strong>{{ selectedFrequencyLabel }}</strong>
+                    </div>
+
+                    <div class="order-summary-card__row order-summary-card__row--discount">
+                      <span>Estimated subscription saving</span>
+                      <strong>- ${{ estimatedSubscriptionDiscountAmount | number:'1.2-2' }}</strong>
+                    </div>
+                  }
+
+                  <div class="order-summary-card__row">
+                    <span>Subtotal</span>
+                    <strong>${{ selectedSubtotal | number:'1.2-2' }}</strong>
+                  </div>
+
+                  <div class="order-summary-card__row order-summary-card__row--total">
+                    <span>Estimated total</span>
+                    <strong>${{ estimatedTotalAfterSubscription | number:'1.2-2' }}</strong>
+                  </div>
+                </div>
+
+                <p class="meal-plan-summary__note">
+                  Promo code and any later commercial adjustment stay in cart. The subscription cadence is chosen here so the cart starts with the correct plan.
+                </p>
+
+                <div class="meal-plan-actions meal-plan-actions--stack">
+                  <button type="button" class="secondary-cta" (click)="goToStep(3)">Change Bundle</button>
+                  <button
+                    type="button"
+                    class="primary-cta"
+                    [disabled]="submitting"
+                    (click)="addSelectedToCart()"
+                  >
+                    {{ submitting ? 'Adding...' : 'Add Bundle to Cart' }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <app-home-footer />
+</ion-content>

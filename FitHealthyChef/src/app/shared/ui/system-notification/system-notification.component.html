@@ -1,0 +1,25 @@
+@if (notification(); as item) {
+  <div
+    class="system-notification"
+    [class.system-notification--info]="item.type === 'info'"
+    [class.system-notification--success]="item.type === 'success'"
+    [class.system-notification--warning]="item.type === 'warning'"
+    [class.system-notification--error]="item.type === 'error'"
+    [attr.role]="item.type === 'error' || item.type === 'warning' ? 'alert' : 'status'"
+    [attr.aria-live]="item.type === 'error' || item.type === 'warning' ? 'assertive' : 'polite'"
+  >
+    <div class="system-notification__inner">
+      <div class="system-notification__content">
+        <ion-icon [name]="getIcon(item.type)" aria-hidden="true"></ion-icon>
+        <div class="system-notification__text">
+          <strong>{{ getTitle(item.type) }}</strong>
+          <span>{{ item.message }}</span>
+        </div>
+      </div>
+
+      <button type="button" class="system-notification__close" (click)="hide()" aria-label="Close notification">
+        <ion-icon name="close-outline"></ion-icon>
+      </button>
+    </div>
+  </div>
+}

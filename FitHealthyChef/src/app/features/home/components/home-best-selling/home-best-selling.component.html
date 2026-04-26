@@ -1,0 +1,57 @@
+<section class="best-selling">
+  <ion-grid [fixed]="true">
+    <div class="section-heading">
+      <h2>Featured Products</h2>
+    </div>
+
+    @if (loading) {
+      <div class="best-selling__state">Loading featured products...</div>
+    } @else if (products.length === 0) {
+      <div class="best-selling__state">No featured products available yet.</div>
+    } @else {
+      <ion-row>
+        @for (product of products; track product.id) {
+          <ion-col size="12" sizeSm="6" sizeLg="3">
+            <div class="product-card">
+              <div class="product-card__image">
+                <!-- TODO - Replace with images pulled from database -->
+                <img
+                  src="/assets/images/home/image-not-found-icon.webp"
+                  [alt]="product.name"
+                  width="400"
+                  height="400"
+                  loading="lazy"
+                />
+              </div>
+
+              <div class="product-card__body">
+                <h3 class="product-card__title">{{ product.name }}</h3>
+                <p class="product-card__type">
+                  @if (product.type === 'CUSTOM_MEAL') {
+                    Meal Plan
+                  } @else if (product.type === 'BUNDLE') {
+                    Bundle
+                  } @else {
+                    Ready Meal
+                  }
+                </p>
+                <p class="product-card__price">${{ product.basePrice | number:'1.2-2' }}</p>
+
+                <a
+                  class="product-card__cta"
+                  [routerLink]="getProductLink(product)"
+                >
+                  @if (product.type === 'CUSTOM_MEAL') {
+                    Customize Meal
+                  } @else {
+                    View Product
+                  }
+                </a>
+              </div>
+            </div>
+          </ion-col>
+        }
+      </ion-row>
+    }
+  </ion-grid>
+</section>

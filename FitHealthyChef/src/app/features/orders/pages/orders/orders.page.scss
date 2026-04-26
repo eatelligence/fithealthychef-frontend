@@ -1,0 +1,163 @@
+:host {
+  display: block;
+}
+
+.orders-page {
+  padding: 3rem 1rem 4rem;
+  background: #fff;
+}
+
+.orders-page__container {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+}
+
+.orders-page__container h1 {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.order-card {
+  border: 1px solid #ececec;
+  border-radius: 18px;
+  padding: 1.25rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+
+.order-card__top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.order-card__top p,
+.order-card__items p {
+  margin: 0.3rem 0 0;
+  color: #666;
+}
+
+.order-card__total {
+  text-align: right;
+}
+
+.order-card__total span {
+  display: block;
+  color: #666;
+  font-size: 0.85rem;
+}
+
+.order-card__total strong {
+  color: #111;
+  font-size: 1.12rem;
+}
+
+.order-card__items {
+  margin: 1rem 0;
+}
+
+.role-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: #f2f2f2;
+  color: #555;
+}
+
+.role-badge--user {
+  background: #f2f2f2;
+  color: #555;
+}
+
+.role-badge--moderator {
+  background: #eef4ff;
+  color: #2f64c8;
+}
+
+.role-badge--admin {
+  background: #fff8ef;
+  color: #c97911;
+}
+
+.order-timeline {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #ececec;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.order-timeline__step {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: #7a7a7a;
+}
+
+.order-timeline__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d7d7d7;
+}
+
+.order-timeline__step p {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.order-timeline__step--done {
+  color: #267843;
+}
+
+.order-timeline__step--done .order-timeline__dot {
+  background: #17934e;
+}
+
+.order-timeline__step--current {
+  color: #163056;
+}
+
+.order-timeline__step--current .order-timeline__dot {
+  background: #163056;
+  box-shadow: 0 0 0 4px rgba(22, 48, 86, 0.12);
+}
+
+.order-timeline__cancelled {
+  margin: 0;
+  color: #bb2f2f;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .order-card__top {
+    flex-direction: column;
+  }
+
+  .order-card__total {
+    text-align: left;
+  }
+
+  .order-timeline {
+    grid-template-columns: 1fr;
+  }
+}

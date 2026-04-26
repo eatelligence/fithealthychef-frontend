@@ -1,0 +1,200 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+
+  <section class="cart-page">
+    <div class="cart-page__container">
+      <h1>My Cart</h1>
+
+      @if (loading) {
+        <p>Loading cart...</p>
+      } @else if (!cart || cart.items.length === 0) {
+        <p>Your cart is empty.</p>
+      } @else {
+        <div class="cart-layout">
+          <div class="cart-list">
+            @for (item of cart.items; track $index; let i = $index) {
+              <article
+                class="cart-item"
+                [class.cart-item--active]="selectedItemIndex === i"
+                (click)="selectItem(i)"
+              >
+                <div class="cart-item__main">
+                  <div>
+                    <p class="cart-item__type">{{ getItemTypeLabel(item) }}</p>
+                    <h3>{{ item.productNameSnapshot }}</h3>
+                    <p>{{ item.purchaseMode === 'SUBSCRIPTION' ? 'Subscription' : 'One-off' }}</p>
+                    @if (item.subscriptionDurationWeeks) {
+                      <p>{{ item.subscriptionDurationWeeks }} week plan</p>
+                    }
+                    @if (item.promoCode) {
+                      <p>Promo: {{ item.promoCode }}</p>
+                    }
+                  </div>
+
+                  <div class="cart-qty-control">
+                    <button type="button" (click)="decreaseQuantity(i, item.quantity); $event.stopPropagation()">-</button>
+                    <span>{{ item.quantity }}</span>
+                    <button type="button" (click)="increaseQuantity(i, item.quantity); $event.stopPropagation()">+</button>
+                  </div>
+                </div>
+
+                <div class="cart-item__prices">
+                  <div class="cart-price-row">
+                    <span>Base</span>
+                    <strong>${{ item.baseLineAmount | number:'1.2-2' }}</strong>
+                  </div>
+
+                  @if (item.subscriptionDiscountAmount > 0) {
+                    <div class="cart-price-row cart-price-row--discount">
+                      <span>Subscription</span>
+                      <strong>- ${{ item.subscriptionDiscountAmount | number:'1.2-2' }}</strong>
+                    </div>
+                  }
+
+                  @if (getPromoCodeDiscountAmount(item) > 0) {
+                    <div class="cart-price-row cart-price-row--discount">
+                      <span>Promo</span>
+                      <strong>- ${{ getPromoCodeDiscountAmount(item) | number:'1.2-2' }}</strong>
+                    </div>
+                  }
+
+                  <div class="cart-price-row cart-price-row--total">
+                    <span>Line total</span>
+                    <strong>${{ item.finalLineAmount | number:'1.2-2' }}</strong>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+
+          <aside class="cart-sidebar">
+            <div class="cart-summary">
+              @if (!meetsMinimumOrder) {
+                <div class="cart-warning">
+                  Add {{ remainingItemsToMinimum }} more item(s) to reach the minimum order of 6.
+                </div>
+              } @else {
+                <div class="cart-info">
+                  Minimum order reached. You can proceed.
+                </div>
+              }
+
+              <div class="order-summary-card">
+                <div class="order-summary-card__row">
+                  <span>Subtotal</span>
+                  <strong>${{ cart.subtotalAmount | number:'1.2-2' }}</strong>
+                </div>
+
+                @if (cart.subscriptionDiscountAmount > 0) {
+                  <div class="order-summary-card__row order-summary-card__row--discount">
+                    <span>Subscription discount</span>
+                    <strong>- ${{ cart.subscriptionDiscountAmount | number:'1.2-2' }}</strong>
+                  </div>
+                }
+
+                @if (totalPromoCodeDiscountAmount > 0) {
+                  <div class="order-summary-card__row order-summary-card__row--discount">
+                    <span>Promo discount</span>
+                    <strong>- ${{ totalPromoCodeDiscountAmount | number:'1.2-2' }}</strong>
+                  </div>
+                }
+
+                <div class="order-summary-card__row order-summary-card__row--total">
+                  <span>Total</span>
+                  <strong>${{ cart.totalAmount | number:'1.2-2' }}</strong>
+                </div>
+
+                @if (selectedItem) {
+                  <div class="summary-commercial-controls">
+                    <div class="summary-commercial-controls__header">
+                      <div>
+                        <p class="card-step">Selected Item</p>
+                        <h2>{{ selectedItem.productNameSnapshot }}</h2>
+                      </div>
+                      <span class="summary-commercial-controls__type">{{ getItemTypeLabel(selectedItem) }}</span>
+                    </div>
+
+                    <p class="summary-commercial-controls__copy">
+                      Choose the purchase cadence for the selected line. Subscription tiles apply immediately and show a stronger saving for longer plans.
+                    </p>
+
+                    <div class="subscription-plan-grid">
+                      @for (plan of planOptions; track plan.key) {
+                        <button
+                          type="button"
+                          class="subscription-plan-tile"
+                          [class.subscription-plan-tile--active]="controls.planKey === plan.key"
+                          [disabled]="applyingControls"
+                          (click)="changePlan(plan.key)"
+                        >
+                          <strong>{{ plan.title }}</strong>
+                          <span>{{ plan.subtitle }}</span>
+                        </button>
+                      }
+                    </div>
+
+                    <div class="field">
+                      <label>Promo Code</label>
+                      <input
+                        type="text"
+                        [(ngModel)]="controls.promoCode"
+                        placeholder="Optional promo on selected item"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      class="secondary-cta"
+                      [disabled]="applyingControls"
+                      (click)="applyPromoCode()"
+                    >
+                      {{ applyingControls ? 'Applying...' : 'Apply Promo Code' }}
+                    </button>
+                  </div>
+                }
+              </div>
+
+              <button
+                class="cart-checkout-btn"
+                [disabled]="!meetsMinimumOrder"
+                (click)="openCheckoutDemoModal()"
+              >
+                Proceed to Checkout
+              </button>
+              <button class="cart-clear-btn" (click)="clearCart()">Clear Cart</button>
+            </div>
+          </aside>
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (showCheckoutDemoModal) {
+    <div class="cart-demo-modal" (click)="closeCheckoutDemoModal()">
+      <div
+        class="cart-demo-modal__dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="checkout-demo-title"
+        (click)="$event.stopPropagation()"
+      >
+        <p class="cart-demo-modal__eyebrow">Coming Soon</p>
+        <h2 id="checkout-demo-title">Checkout is not included in this demo yet.</h2>
+        <p class="cart-demo-modal__copy">
+          The cart flow is visible for presentation, but the final checkout experience is still being prepared.
+        </p>
+        <div class="cart-demo-modal__actions">
+          <button type="button" class="cart-demo-modal__button cart-demo-modal__button--primary" (click)="closeCheckoutDemoModal()">
+            Back to Cart
+          </button>
+          <a href="mailto:dev@matyteogelsomini.com" class="cart-demo-modal__button cart-demo-modal__button--secondary">
+            Contact
+          </a>
+        </div>
+      </div>
+    </div>
+  }
+
+  <app-home-footer />
+</ion-content>

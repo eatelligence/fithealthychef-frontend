@@ -1,0 +1,20 @@
+<section class="categories">
+  <div class="categories__container">
+    <div class="categories__grid">
+      @for (category of categories; track category.title) {
+        <a
+          class="category-card"
+          [routerLink]="category.href"
+          [queryParams]="category.queryParams ?? null"
+        >
+          <div class="category-card__icon">
+            <ion-icon [name]="category.icon"></ion-icon>
+          </div>
+          <strong>{{ category.title }}</strong>
+          <p>{{ category.description }}</p>
+          <span>{{ category.cta }}</span>
+        </a>
+      }
+    </div>
+  </div>
+</section>

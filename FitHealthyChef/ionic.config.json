@@ -1,0 +1,7 @@
+{
+  "name": "FitHealthyChef",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

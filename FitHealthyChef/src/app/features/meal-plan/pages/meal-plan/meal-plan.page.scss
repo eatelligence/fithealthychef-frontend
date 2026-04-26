@@ -1,0 +1,49 @@
+:host{display:block}
+.meal-plan-page{padding:3rem 1rem 4rem;background:#fff}
+.meal-plan-page__container{width:min(1240px,100%);margin:0 auto}
+.meal-plan-page__hero{margin-bottom:1.5rem}
+.meal-plan-page__eyebrow,.card-step{margin:0 0 .45rem;color:#17934e;font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;font-weight:700}
+.meal-plan-page__hero h1,.meal-plan-card h2{margin:0;color:#111;line-height:1.08}
+.meal-plan-page__hero h1{font-size:clamp(2.2rem,4vw,3.4rem)}
+.meal-plan-page__subtitle,.meal-plan-card__header p,.recommendation-group__header p,.meal-plan-preview p,.meal-plan-summary__note{margin:.6rem 0 0;color:#666;line-height:1.7}
+.meal-plan-steps,.meal-plan-option-grid,.recommendation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.meal-plan-steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:.75rem;margin-bottom:1.5rem}
+.meal-plan-step,.meal-plan-option,.recommendation-card{border:1px solid #e3e6e8;border-radius:18px;background:#fff;text-align:left;cursor:pointer}
+.meal-plan-step{display:flex;align-items:center;gap:.75rem;padding:.9rem 1rem;color:#44505c}
+.meal-plan-step span{width:32px;height:32px;border-radius:999px;display:grid;place-items:center;background:#f4f7f5;font-weight:800}
+.meal-plan-step--active,.meal-plan-option--active,.recommendation-card--active{border-color:#17934e}
+.meal-plan-step--active span{background:#17934e;color:#fff}
+.meal-plan-card,.meal-plan-state,.meal-plan-preview,.meal-plan-summary .order-summary-card{border:1px solid #ececec;border-radius:24px;background:#fff}
+.meal-plan-card,.meal-plan-state{padding:1.5rem}
+.meal-plan-state{text-align:center;color:#555}
+.meal-plan-card__header,.recommendation-group__header{margin-bottom:1rem}
+.meal-plan-option,.recommendation-card{padding:1.15rem}
+.meal-plan-option-grid--compact{grid-template-columns:1fr}
+.meal-plan-option strong,.recommendation-card strong{display:block;margin-bottom:.45rem;color:#111;font-size:1.05rem}
+.meal-plan-option span,.recommendation-card p{color:#666;line-height:1.6}
+.meal-plan-tags{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.meal-plan-tags--compact{margin-top:1rem}
+.recommendation-group+.recommendation-group{margin-top:1.5rem}
+.recommendation-card__pill{color:#145c35;font-size:.76rem;font-weight:800}
+.recommendation-card__meta,.meal-plan-preview__stats,.meal-plan-actions,.quantity-row,.order-summary-card__row{display:flex;gap:.75rem}
+.recommendation-card__meta,.meal-plan-preview__stats{flex-wrap:wrap;margin-top:.95rem}
+.meal-plan-actions{justify-content:flex-end;margin-top:1.5rem}
+.meal-plan-actions--stack{flex-direction:column}
+.primary-cta,.secondary-cta{min-height:50px;padding:0 1.3rem;border-radius:999px;font-weight:700;cursor:pointer}
+.primary-cta{border:0;background:#17934e;color:#fff}
+.secondary-cta{border:1px solid #d8d8d8;background:#fff;color:#111}
+.primary-cta:disabled{opacity:.6;cursor:not-allowed}
+.meal-plan-final-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:1.5rem;align-items:start}
+.meal-plan-preview{padding:1.25rem}
+.meal-plan-summary .order-summary-card{padding:1rem;border-radius:18px}
+.quantity-row,.order-summary-card__row{align-items:center;justify-content:space-between}
+.quantity-row{margin-top:1rem;gap:1rem}
+.quantity-row label{font-weight:700;color:#111}
+.quantity-control{display:inline-flex;align-items:center;gap:.75rem}
+.quantity-control button{width:40px;height:40px;border:1px solid #d8d8d8;border-radius:999px;background:#fff;font-size:1.2rem;cursor:pointer}
+.quantity-control span{min-width:24px;text-align:center;font-weight:700}
+.order-summary-card__row{padding:.45rem 0;gap:1rem}
+.order-summary-card__row--discount{color:#17934e}
+.order-summary-card__row--total{border-top:1px solid #ececec;margin-top:.35rem;padding-top:.85rem;font-size:1.05rem}
+@media (max-width:991px){.meal-plan-steps,.meal-plan-option-grid,.recommendation-grid,.meal-plan-final-grid{grid-template-columns:1fr}}
+@media (max-width:767px){.meal-plan-actions{flex-direction:column}}

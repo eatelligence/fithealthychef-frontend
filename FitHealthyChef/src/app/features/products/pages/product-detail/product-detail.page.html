@@ -1,0 +1,153 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+
+  @if (loading) {
+    <section class="product-detail-state">
+      <p>Loading product...</p>
+    </section>
+  } @else if (error) {
+    <section class="product-detail-state">
+      <p>{{ error }}</p>
+    </section>
+  } @else if (product) {
+    <section class="product-detail-page">
+      <div class="product-detail-page__container">
+        <div class="product-detail-page__grid">
+          <div class="product-detail-page__media">
+            <div class="product-image-placeholder">
+              Product Image
+            </div>
+
+            <div class="product-macros-card">
+              <div class="product-macros-card__item">
+                <span>Protein</span>
+                <strong>{{ isCustomMeal ? (calculation?.totalProtein ?? 0) : (product.protein ?? 0) }}g</strong>
+              </div>
+
+              <div class="product-macros-card__item">
+                <span>Carbs</span>
+                <strong>{{ isCustomMeal ? (calculation?.totalCarbs ?? 0) : (product.carbs ?? 0) }}g</strong>
+              </div>
+
+              <div class="product-macros-card__item">
+                <span>Fat</span>
+                <strong>{{ isCustomMeal ? (calculation?.totalFats ?? 0) : (product.fats ?? 0) }}g</strong>
+              </div>
+
+              <div class="product-macros-card__item">
+                <span>Calories</span>
+                <strong>{{ isCustomMeal ? (calculation?.totalCalories ?? 0) : (product.calories ?? 0) }}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="product-detail-page__content">
+            <div class="product-detail-page__header-row">
+              <p class="product-detail-page__eyebrow">{{ productTypeLabel }}</p>
+              <span class="product-detail-page__type-pill">
+                @if (product.featured) {
+                  Featured
+                } @else {
+                  Menu Item
+                }
+              </span>
+            </div>
+
+            <h1>{{ product.name }}</h1>
+
+            <p class="product-detail-page__price">
+              ${{ unitPrice | number:'1.2-2' }}
+            </p>
+
+            <p class="product-detail-page__description">
+              {{ product.description }}
+            </p>
+
+            @if (isCustomMeal) {
+              <app-meal-builder-form
+                [productId]="product.id"
+                (calculationChange)="onCalculationChange($event)"
+                (requestChange)="onRequestChange($event)"
+              />
+            }
+
+            @if (product.type === 'BUNDLE' && product.bundleMealCount) {
+              <div class="product-info-accordion">
+                <div class="product-info-accordion__body">
+                  <div class="product-info-accordion__block">
+                    <strong>Bundle size</strong>
+                    <p>{{ product.bundleMealCount }} meals included</p>
+                  </div>
+                </div>
+              </div>
+            }
+
+            @if (product.tags.length) {
+              <div class="product-tags">
+                @for (tag of product.tags; track tag) {
+                  <span class="product-tag">{{ tag }}</span>
+                }
+              </div>
+            }
+
+            <div class="product-detail__purchase-block">
+              <div class="product-detail__purchase-head">
+                <h2>{{ isCustomMeal ? 'Build and add to cart' : 'Add to cart' }}</h2>
+                <p>Subscription, duration and promo are now controlled in cart.</p>
+              </div>
+
+              <div class="order-summary-card">
+                <div class="order-summary-card__row">
+                  <span>Default cart mode</span>
+                  <strong>{{ defaultPurchaseMode === 'SUBSCRIPTION' ? 'Subscription' : 'One-off' }}</strong>
+                </div>
+
+                @if (defaultSubscriptionDurationWeeks) {
+                  <div class="order-summary-card__row">
+                    <span>Default duration</span>
+                    <strong>{{ defaultSubscriptionDurationWeeks }} weeks</strong>
+                  </div>
+                }
+
+                <div class="quantity-row">
+                  <label>Quantity</label>
+
+                  <div class="quantity-control">
+                    <button type="button" (click)="decreaseQuantity()">-</button>
+                    <span>{{ quantity }}</span>
+                    <button type="button" (click)="increaseQuantity()">+</button>
+                  </div>
+                </div>
+
+                <div class="order-summary-card__row order-summary-card__row--total">
+                  <span>Subtotal</span>
+                  <strong>${{ subtotal | number:'1.2-2' }}</strong>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                class="primary-cta"
+                [disabled]="submitting || !canAddToCart"
+                (click)="addToCart()"
+              >
+                {{ submitting ? 'Adding...' : 'Add to Cart' }}
+              </button>
+            </div>
+
+            <p class="custom-meal-detail__hint">
+              @if (isCustomMeal) {
+                Build your custom meal here, then finalize commercial options in cart.
+              } @else {
+                Commercial controls are finalized in cart, which is now the source of pricing truth.
+              }
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  }
+
+  <app-home-footer />
+</ion-content>

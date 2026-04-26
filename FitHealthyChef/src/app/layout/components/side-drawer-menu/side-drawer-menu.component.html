@@ -1,0 +1,146 @@
+<ion-menu
+  side="start"
+  menuId="main-side-menu"
+  contentId="main-content"
+  type="overlay"
+>
+  <ion-content>
+    <div class="drawer">
+      <div class="drawer__top">
+        <img src="/assets/icons/FHC_FullLogoGreen.png" alt="Fit Healthy Chef" />
+
+        <ion-menu-toggle>
+          <button type="button" class="drawer__close" aria-label="Close menu">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </ion-menu-toggle>
+      </div>
+
+      <div class="drawer-user">
+        <div class="drawer-user__badge">
+          <ion-icon name="sparkles-outline"></ion-icon>
+          <span>Sydney healthy meal delivery</span>
+        </div>
+
+        @if (isAuthenticated) {
+          <h2>{{ currentUser?.firstName || 'Account' }}</h2>
+          <p>{{ currentUser?.email }}</p>
+        } @else {
+          <h2>Fit Healthy Chef</h2>
+          <p>Ready meals, custom meals and guided plans.</p>
+        }
+
+        <div class="drawer-user__actions">
+          <ion-menu-toggle>
+            <a class="drawer-cta drawer-cta--primary" routerLink="/shop">Browse Menu</a>
+          </ion-menu-toggle>
+
+          @if (isAuthenticated) {
+            <ion-menu-toggle>
+              <a class="drawer-cta drawer-cta--secondary" routerLink="/account">My Account</a>
+            </ion-menu-toggle>
+          } @else {
+            <ion-menu-toggle>
+              <a class="drawer-cta drawer-cta--secondary" routerLink="/login">Login / Register</a>
+            </ion-menu-toggle>
+          }
+        </div>
+      </div>
+
+      <section class="drawer-section drawer-section--cart">
+        <div class="drawer-section__header">
+          <h3>Cart Snapshot</h3>
+          <span>{{ itemCount }} item{{ itemCount === 1 ? '' : 's' }}</span>
+        </div>
+
+        @if (cart?.items?.length) {
+          <div class="drawer-cart-list">
+            @for (item of cart!.items.slice(0, 4); track item.productId + '-' + $index) {
+              <div class="drawer-cart-item">
+                <div>
+                  <strong>{{ item.productNameSnapshot }}</strong>
+                  <small>{{ item.purchaseMode === 'SUBSCRIPTION' ? 'Subscription' : 'One-off' }}</small>
+                </div>
+                <span>x{{ item.quantity }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="drawer-cart-footer">
+            <strong>Total</strong>
+            <span>${{ cartTotal | number:'1.2-2' }}</span>
+          </div>
+        } @else {
+          <p class="drawer-empty-state">
+            Your cart is empty. Start with ready meals, a custom build or a guided bundle.
+          </p>
+        }
+
+        <ion-menu-toggle>
+          <a class="drawer-inline-link" routerLink="/cart">Open cart</a>
+        </ion-menu-toggle>
+      </section>
+
+      <section class="drawer-section">
+        <div class="drawer-section__header">
+          <h3>Quick Actions</h3>
+          <span>Main journeys</span>
+        </div>
+
+        <div class="drawer-link-grid drawer-link-grid--single">
+          @for (link of primaryLinks; track link.label) {
+            <ion-menu-toggle>
+              <a class="drawer-link-card drawer-link-card--compact" [routerLink]="link.href">
+                <ion-icon [name]="link.icon"></ion-icon>
+                <strong>{{ link.label }}</strong>
+              </a>
+            </ion-menu-toggle>
+          }
+        </div>
+      </section>
+
+      @if (isAuthenticated) {
+        <section class="drawer-section">
+          <div class="drawer-section__header">
+            <h3>Account</h3>
+            <span>Shortcuts</span>
+          </div>
+
+          <div class="drawer-link-grid drawer-link-grid--single">
+            @for (link of accountLinks; track link.label) {
+              <ion-menu-toggle>
+                <a class="drawer-link-card drawer-link-card--compact" [routerLink]="link.href">
+                  <ion-icon [name]="link.icon"></ion-icon>
+                  <strong>{{ link.label }}</strong>
+                </a>
+              </ion-menu-toggle>
+            }
+          </div>
+
+          @if (isStaff) {
+            <div class="drawer-section__header drawer-section__header--sub">
+              <h3>Admin</h3>
+              <span>Operational access</span>
+            </div>
+
+            <div class="drawer-link-grid drawer-link-grid--single">
+              @for (link of adminLinks; track link.label) {
+                <ion-menu-toggle>
+                  <a class="drawer-link-card drawer-link-card--compact" [routerLink]="link.href">
+                    <ion-icon [name]="link.icon"></ion-icon>
+                    <strong>{{ link.label }}</strong>
+                  </a>
+                </ion-menu-toggle>
+              }
+            </div>
+          }
+
+          <button type="button" class="drawer-logout" (click)="logout()">
+            <ion-icon name="log-out-outline"></ion-icon>
+            <span>Sign out</span>
+          </button>
+        </section>
+      }
+    </div>
+  </ion-content>
+</ion-menu>

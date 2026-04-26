@@ -1,0 +1,22 @@
+<div class="meal-accordion">
+  @for (section of sections; track section.title; let i = $index) {
+    <div class="meal-accordion__item">
+      <button
+        type="button"
+        class="meal-accordion__trigger"
+        (click)="toggle(i)"
+      >
+        <span>{{ section.title }}</span>
+        <span>{{ openIndex === i ? '−' : '+' }}</span>
+      </button>
+
+      @if (openIndex === i) {
+        <div class="meal-accordion__content">
+          @for (line of section.lines; track line) {
+            <p>{{ line }}</p>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

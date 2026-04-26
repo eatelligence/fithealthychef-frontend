@@ -1,0 +1,140 @@
+name: Deploy Production
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      ref_name:
+        description: Branch, tag, or commit to deploy manually
+        required: false
+        default: alpha
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on:
+      - self-hosted
+      - linux
+    defaults:
+      run:
+        working-directory: FitHealthyChef
+    env:
+      NODE_VERSION: '20'
+      RELEASES_TO_KEEP: '5'
+      TARGET_DIR: ${{ secrets.DEPLOY_TARGET_DIR }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.ref_name || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Validate deploy secrets
+        run: |
+          set -euo pipefail
+
+          if [ -z "${TARGET_DIR:-}" ]; then
+            echo "Missing required secret for TARGET_DIR"
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: |
+          set -euo pipefail
+
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Build application
+        run: npm run build
+
+      - name: Resolve release version
+        run: |
+          set -euo pipefail
+
+          if [ "${GITHUB_REF_TYPE}" = "tag" ] && [[ "${GITHUB_REF_NAME}" == v* ]]; then
+            DEPLOY_VERSION="${GITHUB_REF_NAME}"
+          else
+            PACKAGE_VERSION="$(node -p "require('./package.json').version")"
+            SHORT_SHA="${GITHUB_SHA::7}"
+            DEPLOY_VERSION="v${PACKAGE_VERSION}-${SHORT_SHA}"
+          fi
+
+          echo "DEPLOY_VERSION=${DEPLOY_VERSION}" >> "$GITHUB_ENV"
+
+      - name: Validate branch and tag policy
+        run: |
+          set -euo pipefail
+
+          git fetch --no-tags origin master alpha
+
+          if [[ "${DEPLOY_VERSION}" == *"-alpha."* ]] || [[ "${DEPLOY_VERSION}" == *"-beta."* ]]; then
+            REQUIRED_BRANCH="origin/alpha"
+            REQUIRED_LABEL="alpha"
+          else
+            REQUIRED_BRANCH="origin/master"
+            REQUIRED_LABEL="master"
+          fi
+
+          if git merge-base --is-ancestor "${GITHUB_SHA}" "${REQUIRED_BRANCH}"; then
+            echo "Validated ${DEPLOY_VERSION} against ${REQUIRED_LABEL} branch policy."
+          else
+            echo "Refusing deploy: ${DEPLOY_VERSION} must come from ${REQUIRED_LABEL}, but commit ${GITHUB_SHA} is not contained in ${REQUIRED_BRANCH}."
+            exit 1
+          fi
+
+      - name: Write release metadata
+        run: |
+          set -euo pipefail
+
+          cat > www/version.json <<EOF
+          {
+            "version": "${DEPLOY_VERSION}",
+            "commit": "${GITHUB_SHA}",
+            "deployedAt": "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          }
+          EOF
+
+      - name: Prepare release directories
+        run: |
+          set -euo pipefail
+
+          mkdir -p "$TARGET_DIR/releases/$DEPLOY_VERSION"
+          mkdir -p "$TARGET_DIR/logs"
+
+      - name: Upload release files
+        run: |
+          set -euo pipefail
+
+          rsync -az --delete \
+            ./www/ \
+            "$TARGET_DIR/releases/$DEPLOY_VERSION/"
+
+      - name: Activate release and prune old ones
+        run: |
+          set -euo pipefail
+
+          ln -sfn "$TARGET_DIR/releases/$DEPLOY_VERSION" "$TARGET_DIR/current"
+
+          cd "$TARGET_DIR/releases"
+          ls -1dt */ 2>/dev/null | tail -n "+$((RELEASES_TO_KEEP + 1))" | xargs -r rm -rf
+
+      - name: Deployment summary
+        run: |
+          echo "Deployed ${DEPLOY_VERSION} to ${TARGET_DIR}/current"

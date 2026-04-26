@@ -1,0 +1,147 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+
+  <section class="admin-page">
+    <div class="admin-page__container">
+      <button class="back-link-btn" (click)="goBackToAccount()">
+        Back to Account
+      </button>
+
+      <div class="admin-page__hero">
+        <p class="admin-page__eyebrow">Admin Only</p>
+        <h1>Manage Users</h1>
+        <div class="admin-page__stats">
+          <span>{{ users.length }} total</span>
+          <span>{{ activeUsersCount }} active</span>
+          <span>{{ inactiveUsersCount }} inactive</span>
+          <span>{{ adminUsersCount }} admins</span>
+          <span>{{ moderatorUsersCount }} moderators</span>
+        </div>
+      </div>
+
+      <div class="admin-controls">
+        <div class="admin-controls__search">
+          <label>Search</label>
+          <input
+            type="search"
+            [(ngModel)]="searchTerm"
+            placeholder="Name or email"
+          />
+        </div>
+
+        <div class="admin-controls__field">
+          <label>Role</label>
+          <select [(ngModel)]="roleFilter">
+            <option value="ALL">All roles</option>
+            <option value="ADMIN">Admin</option>
+            <option value="MODERATOR">Moderator</option>
+            <option value="USER">User</option>
+          </select>
+        </div>
+
+        <div class="admin-controls__field">
+          <label>Status</label>
+          <select [(ngModel)]="statusFilter">
+            <option value="ALL">All statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="admin-page__results-bar">
+        <p>Showing {{ filteredUsers.length }} of {{ users.length }} users</p>
+
+        @if (hasActiveFilters) {
+          <button type="button" class="clear-btn" (click)="clearFilters()">
+            Clear filters
+          </button>
+        }
+      </div>
+
+      <div class="admin-card">
+        @if (loading) {
+          <p>Loading users...</p>
+        } @else if (!users.length) {
+          <p>No users found.</p>
+        } @else if (!filteredUsers.length) {
+          <p>No users match the current filters.</p>
+        } @else {
+          <div class="admin-list">
+            @for (user of filteredUsers; track user.id) {
+              <article
+                class="admin-list__item"
+                [class.admin-list__item--inactive]="!user.active"
+              >
+                <div class="admin-list__user">
+                  <div class="user-avatar" aria-hidden="true">
+                    {{ getInitials(user) }}
+                  </div>
+
+                  <div>
+                    <div class="admin-list__heading">
+                      <strong>{{ getFullName(user) }}</strong>
+                      <span
+                        class="status-badge"
+                        [class.status-badge--active]="user.active"
+                        [class.status-badge--inactive]="!user.active"
+                      >
+                        {{ user.active ? 'ACTIVE' : 'INACTIVE' }}
+                      </span>
+                    </div>
+
+                    <p>{{ user.email }}</p>
+
+                    <div class="role-badges">
+                      @for (role of user.roles; track role) {
+                        <span
+                          class="role-badge"
+                          [class.role-badge--admin]="role === 'ADMIN'"
+                          [class.role-badge--moderator]="role === 'MODERATOR'"
+                          [class.role-badge--user]="role === 'USER'"
+                        >
+                          {{ role }}
+                        </span>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div class="admin-list__actions">
+                  @if (!isProtectedAdmin(user)) {
+                    <button
+                      class="small-btn"
+                      [disabled]="isUpdating(user)"
+                      (click)="toggleModerator(user)"
+                    >
+                      {{ user.roles.includes('MODERATOR') ? 'Remove Moderator' : 'Make Moderator' }}
+                    </button>
+
+                    <button
+                      class="small-btn"
+                      [class.small-btn--danger]="user.active"
+                      [class.small-btn--success]="!user.active"
+                      [disabled]="isUpdating(user)"
+                      (click)="toggleActive(user)"
+                    >
+                      {{ user.active ? 'Deactivate' : 'Activate' }}
+                    </button>
+
+                    @if (isUpdating(user)) {
+                      <span class="update-status">Updating...</span>
+                    }
+                  } @else {
+                    <span class="protected-admin-label">Protected Admin</span>
+                  }
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <app-home-footer />
+</ion-content>

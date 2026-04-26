@@ -1,0 +1,78 @@
+<section class="testimonials">
+  <ion-grid [fixed]="true">
+    <ion-row class="testimonials__layout">
+      <ion-col size="12" sizeLg="3">
+        <div class="testimonials__intro">
+          <h2>Products Reviews By Customers</h2>
+          <p>
+            Real feedback from customers who want practical, healthy meals that fit their routine.
+          </p>
+
+          <div class="testimonials__rating-label">Average Rating</div>
+
+          <div class="testimonials__rating">
+            @for (starName of getStars(averageRating); track $index) {
+              <ion-icon [name]="starName"></ion-icon>
+            }
+            <strong>{{ averageRating }} / 5</strong>
+          </div>
+        </div>
+      </ion-col>
+
+      <ion-col size="12" sizeLg="9">
+        <div class="testimonials__slider">
+          <div
+            class="testimonials__viewport"
+            (touchstart)="onTouchStart($event)"
+            (touchmove)="onTouchMove($event)"
+            (touchend)="onTouchEnd()"
+            (mousedown)="onMouseDown($event)"
+            (mousemove)="onMouseMove($event)"
+            (mouseup)="onMouseUp()"
+            (mouseleave)="onMouseLeave()"
+          >
+            <div class="testimonials__track" [style.transform]="trackTransform">
+              @for (testimonial of testimonials; track testimonial.id) {
+                <div class="testimonials__slide">
+                  <article class="testimonial-card">
+                    <div class="testimonial-card__avatar">
+                      <img [src]="testimonial.image" [alt]="testimonial.name" width="78" height="78" loading="lazy" />
+                    </div>
+
+                    <div class="testimonial-card__stars">
+                      @for (starName of getStars(testimonial.rating); track $index) {
+                        <ion-icon [name]="starName"></ion-icon>
+                      }
+                    </div>
+
+                    <p class="testimonial-card__text">
+                      {{ testimonial.text }}
+                    </p>
+
+                    <strong class="testimonial-card__name">
+                      {{ testimonial.name }}, {{ testimonial.location }}
+                    </strong>
+                  </article>
+                </div>
+              }
+            </div>
+          </div>
+
+          @if (visibleDots.length > 1) {
+            <div class="testimonials__dots">
+              @for (dot of visibleDots; track dot) {
+                <button
+                  type="button"
+                  class="dot-btn"
+                  [class.dot-btn--active]="dot === currentIndex"
+                  (click)="goTo(dot)"
+                  [attr.aria-label]="'Go to testimonial group ' + (dot + 1)"
+                ></button>
+              }
+            </div>
+          }
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</section>

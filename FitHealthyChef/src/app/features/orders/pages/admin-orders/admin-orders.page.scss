@@ -1,0 +1,249 @@
+:host {
+  display: block;
+}
+
+.admin-orders-page {
+  padding: 3rem 1rem 4rem;
+  background: #fff;
+}
+
+.admin-orders-page__container {
+  width: min(1240px, 100%);
+  margin: 0 auto;
+}
+
+.admin-orders-page__hero {
+  margin-bottom: 1.5rem;
+}
+
+.admin-orders-page__eyebrow {
+  margin: 0 0 0.4rem;
+  color: #17934e;
+  font-weight: 700;
+}
+
+.admin-orders-page__hero h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.admin-orders-filters {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.admin-orders-page__count {
+  margin: 0 0 0.75rem;
+  color: #666;
+  font-weight: 600;
+}
+
+.admin-orders-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.admin-order-card {
+  border: 1px solid #ececec;
+  border-radius: 18px;
+  padding: 1.25rem;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+
+.admin-order-card__top,
+.admin-order-card__meta,
+.admin-order-card__actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-order-card__top {
+  align-items: flex-start;
+}
+
+.admin-order-card__top p,
+.admin-order-card__meta p,
+.admin-order-card__items p,
+.admin-order-card__delivery p {
+  margin: 0.3rem 0 0;
+  color: #666;
+}
+
+.admin-order-card__meta {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.admin-order-card__items,
+.admin-order-card__delivery {
+  margin-top: 1rem;
+}
+
+.admin-order-card__items strong,
+.admin-order-card__delivery strong {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.admin-order-card__edit-grid {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.field label {
+  color: #111;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  border: 1px solid #d8d8d8;
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  font: inherit;
+  background: #fff;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.admin-order-card__actions {
+  margin-top: 1rem;
+  align-items: center;
+}
+
+.admin-btn {
+  min-height: 46px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: #17934e;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-btn--secondary {
+  background: #111;
+}
+
+.role-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.role-badge--user {
+  background: #f2f2f2;
+  color: #555;
+}
+
+.role-badge--moderator {
+  background: #eef4ff;
+  color: #2f64c8;
+}
+
+.role-badge--admin {
+  background: #fff0f0;
+  color: #c53d3d;
+}
+
+.override-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(17, 17, 17, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.override-modal {
+  width: min(520px, 100%);
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 18px 60px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.override-modal__content {
+  padding: 1.5rem;
+}
+
+.override-modal__eyebrow {
+  margin: 0 0 0.45rem;
+  color: #c53d3d;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.override-modal__content h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.6rem;
+  color: #111;
+}
+
+.override-modal__content p {
+  margin: 0;
+  color: #555;
+  line-height: 1.7;
+}
+
+.override-modal__order-ref {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #ececec;
+  border-radius: 14px;
+  background: #fafafa;
+  color: #111;
+}
+
+.override-modal__actions {
+  margin-top: 1.25rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 991px) {
+  .admin-orders-filters,
+  .admin-order-card__meta,
+  .admin-order-card__edit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-order-card__top,
+  .admin-order-card__actions {
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,1243 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+  <section class="admin-page">
+    <div class="admin-page__container">
+
+      <button class="back-link-btn" (click)="goBackToAccount()">
+        Back to Account
+      </button>
+
+      <div class="admin-page__hero">
+        <p class="admin-page__eyebrow">Moderator / Admin</p>
+        <h1>Manage Database</h1>
+      </div>
+
+      <div class="admin-tabs">
+        <button
+          class="admin-tabs__btn"
+          [class.admin-tabs__btn--active]="activeTab === 'products'"
+          (click)="setTab('products')"
+        >
+          Products
+        </button>
+
+        <button
+          class="admin-tabs__btn"
+          [class.admin-tabs__btn--active]="activeTab === 'ingredients'"
+          (click)="setTab('ingredients')"
+        >
+          Ingredients
+        </button>
+
+        <button
+          class="admin-tabs__btn"
+          [class.admin-tabs__btn--active]="activeTab === 'bundles'"
+          (click)="setTab('bundles')"
+        >
+          Bundles
+        </button>
+
+        <button
+          class="admin-tabs__btn"
+          [class.admin-tabs__btn--active]="activeTab === 'promos'"
+          (click)="setTab('promos')"
+        >
+          Promos
+        </button>
+
+        <button
+          class="admin-tabs__btn"
+          [class.admin-tabs__btn--active]="activeTab === 'deliveryRules'"
+          (click)="setTab('deliveryRules')"
+        >
+          Delivery Rules
+        </button>
+
+      </div>
+
+      @if (activeTab === 'products') {
+        <div class="admin-grid">
+          <div class="admin-card">
+            <h2>{{ editingProductId ? 'Edit Product' : 'Add Product' }}</h2>
+
+            @if (isEditingCustomMeal) {
+              <p class="admin-card__subtle">
+                Custom meal locked fields are hidden here. Only commercial settings can be adjusted.
+              </p>
+            }
+
+            <div class="field">
+              <label>Name</label>
+              <input type="text" [(ngModel)]="productForm.name" />
+            </div>
+
+            @if (!isEditingCustomMeal) {
+              <div class="field">
+                <label>Slug</label>
+                <input
+                  type="text"
+                  [(ngModel)]="productForm.slug"
+                  [readonly]="isEditingCustomMeal"
+                />
+              </div>
+            }
+
+            @if (!isEditingCustomMeal) {
+              <div class="field">
+                <label>Type</label>
+                <select
+                  [ngModel]="productForm.type"
+                  (ngModelChange)="onProductTypeChange($event)"
+                  [disabled]="isEditingCustomMeal"
+                >
+                  @for (type of standardProductTypes; track type) {
+                    <option [ngValue]="type">{{ type }}</option>
+                  }
+                </select>
+              </div>
+            }
+
+            <div class="field">
+              <label>Description</label>
+              <textarea rows="4" [(ngModel)]="productForm.description"></textarea>
+            </div>
+
+            @if (!isEditingCustomMeal) {
+              <div class="admin-two-cols">
+                <div class="field">
+                  <label>Calories</label>
+                  <input type="number" [(ngModel)]="productForm.calories" [readonly]="isEditingCustomMeal" />
+                </div>
+
+                <div class="field">
+                  <label>Protein</label>
+                  <input type="number" [(ngModel)]="productForm.protein" [readonly]="isEditingCustomMeal" />
+                </div>
+
+                <div class="field">
+                  <label>Carbs</label>
+                  <input type="number" [(ngModel)]="productForm.carbs" [readonly]="isEditingCustomMeal" />
+                </div>
+
+                <div class="field">
+                  <label>Fats</label>
+                  <input type="number" [(ngModel)]="productForm.fats" [readonly]="isEditingCustomMeal" />
+                </div>
+              </div>
+            }
+
+            <div class="field">
+              <label>Base Price</label>
+              <input type="number" [(ngModel)]="productForm.basePrice" />
+            </div>
+
+            <div class="field">
+              <label>Availability</label>
+              <div class="option-grid">
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="productForm.singlePurchaseAvailable"
+                  (click)="productForm.singlePurchaseAvailable = !productForm.singlePurchaseAvailable"
+                >
+                  <span>Single Purchase</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="productForm.subscriptionAvailable"
+                  (click)="productForm.subscriptionAvailable = !productForm.subscriptionAvailable"
+                >
+                  <span>Subscription</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="productForm.active"
+                  (click)="productForm.active = !productForm.active"
+                >
+                  <span>{{ productForm.active ? 'Active' : 'Inactive' }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-two-cols">
+              <div class="field">
+                <label>Weekly Discount %</label>
+                <input
+                  type="number"
+                  [(ngModel)]="productForm.subscriptionDiscountPercent"
+                  [disabled]="!productForm.subscriptionAvailable"
+                />
+              </div>
+
+              <div class="field">
+                <label>2 Weeks Discount %</label>
+                <input
+                  type="number"
+                  [(ngModel)]="productForm.subscriptionDiscountTwoWeeksPercent"
+                  [disabled]="!productForm.subscriptionAvailable"
+                />
+              </div>
+
+              <div class="field">
+                <label>3 Weeks Discount %</label>
+                <input
+                  type="number"
+                  [(ngModel)]="productForm.subscriptionDiscountThreeWeeksPercent"
+                  [disabled]="!productForm.subscriptionAvailable"
+                />
+              </div>
+            </div>
+
+            @if (!isEditingCustomMeal) {
+              <div class="field">
+                <label>Product Tags (comma separated)</label>
+                <input
+                  type="text"
+                  [value]="productForm.tags.join(', ')"
+                  (input)="onProductTagsChange($any($event.target).value)"
+                  placeholder="FEATURED, SPORTS, HIGH_PROTEIN"
+                  [readonly]="isEditingCustomMeal"
+                />
+              </div>
+            }
+
+            <div class="admin-two-cols">
+              <div class="field">
+                <label>Featured</label>
+                <div class="option-grid">
+                  <button
+                    type="button"
+                    class="option-chip"
+                    [class.option-chip--selected]="productForm.featured"
+                    (click)="productForm.featured = !productForm.featured"
+                  >
+                    <span>{{ productForm.featured ? 'Featured' : 'Not Featured' }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Featured Order</label>
+                <input
+                  type="number"
+                  [(ngModel)]="productForm.featuredOrder"
+                  [disabled]="!productForm.featured"
+                />
+              </div>
+            </div>
+
+            @if (productForm.type === 'BUNDLE') {
+              <div class="field">
+                <label>Bundle Meal Count</label>
+                <input
+                  type="number"
+                  [value]="productForm.bundledProductIds.length"
+                  disabled
+                />
+                <p class="field-help">Auto-calculated from the selected single meals below.</p>
+              </div>
+
+              <div class="field">
+                <label>Choose Single Meals</label>
+                <input
+                  type="text"
+                  [(ngModel)]="bundleProductSearch"
+                  placeholder="Search ready meals by name or slug"
+                />
+                <p class="field-help">Bundles can contain only ready meals (`SIMPLE_PRODUCT`).</p>
+              </div>
+
+              @if (!singleMeals.length) {
+                <p class="admin-card__subtle">No single meals available yet.</p>
+              } @else if (!filteredBundleCandidates.length) {
+                <p class="admin-card__subtle">No single meals match the current filter.</p>
+              } @else {
+                <div class="option-grid option-grid--scroll option-grid--stacked">
+                  @for (product of filteredBundleCandidates; track product.id) {
+                    <button
+                      type="button"
+                      class="option-chip option-chip--wide option-chip--product"
+                      [class.option-chip--selected]="isBundleProductSelected(product.id)"
+                      [title]="product.id"
+                      (click)="toggleBundleProduct(product.id)"
+                    >
+                      <span>
+                        <strong>{{ product.name }}</strong>
+                        <small>
+                          {{ product.slug }} · ${{ product.basePrice | number:'1.2-2' }}
+                          @if (!product.active) { · Inactive }
+                        </small>
+                      </span>
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (selectedBundleProducts.length) {
+                <div class="field">
+                  <label>Selected Meals</label>
+                  <div class="selected-bundle-list">
+                    @for (product of selectedBundleProducts; track product.id) {
+                      <span class="selected-bundle-pill">
+                        {{ product.name }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (missingBundleProductIds.length) {
+                <p class="field-help field-help--warning">
+                  Missing linked products: {{ missingBundleProductIds.join(', ') }}
+                </p>
+              }
+            }
+
+            <div class="form-actions">
+              <button class="admin-btn" (click)="saveProduct()">
+                {{ editingProductId ? 'Update Product' : 'Create Product' }}
+              </button>
+
+              @if (editingProductId) {
+                <button class="admin-btn admin-btn--secondary" (click)="resetProductForm()">
+                  Cancel
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h2>Single Meals</h2>
+            <div class="field">
+              <label>Filter list</label>
+              <input type="text" [(ngModel)]="productSearch" placeholder="Search by name or slug" />
+            </div>
+
+            @if (loadingProducts) {
+              <p>Loading products...</p>
+            } @else if (!filteredSingleMeals.length) {
+              <p>No single meals found.</p>
+            } @else {
+              <div class="admin-list">
+                @for (product of filteredSingleMeals; track product.id) {
+                  <article class="admin-list__item">
+                    <div>
+                      <strong>{{ product.name }}</strong>
+                      <p>{{ product.description || 'No description' }}</p>
+                      @if (product.featured) {
+                        <p>Featured order: {{ product.featuredOrder ?? '-' }}</p>
+                      }
+                      <span>${{ product.basePrice | number:'1.2-2' }}</span>
+                    </div>
+
+                    <div class="admin-list__actions">
+                      <button class="small-btn" (click)="editProduct(product)">Edit</button>
+                      <button class="small-btn small-btn--danger" (click)="deleteProduct(product.id)">Remove</button>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </div>
+          <div class="admin-card admin-card--full bulk-import-card">
+            <h2>Bulk Import Products</h2>
+
+            <div class="file-upload-row">
+              <input
+                id="product-bulk-file"
+                class="file-upload-row__input"
+                type="file"
+                accept=".json,application/json"
+                (change)="onProductBulkFileSelected($event)"
+              />
+
+              <div class="file-upload-control">
+                <label class="file-upload-control__button" for="product-bulk-file">
+                  Choose JSON File
+                </label>
+                <span class="file-upload-control__name">
+                  {{ productBulkFile?.name || 'No file selected' }}
+                </span>
+              </div>
+
+              <div class="bulk-import-actions">
+                <button class="admin-btn" (click)="importProductJson()">Import Product JSON</button>
+              </div>
+
+              @if (productBulkStatus) {
+                <p class="bulk-import-status">{{ productBulkStatus }}</p>
+              }
+
+              <p class="bulk-import-help">
+                Upload a JSON file containing an array of product objects, or an object with an <strong>items</strong> array.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-card admin-card--full">
+          <h2>Custom Meals</h2>
+          <p class="admin-card__subtle">Uses same product filter field above.</p>
+
+          @if (!filteredCustomMeals.length) {
+            <p>No custom meals found.</p>
+          } @else {
+            <div class="admin-list">
+              @for (product of filteredCustomMeals; track product.id) {
+                <article class="admin-list__item">
+                  <div>
+                    <strong>{{ product.name }}</strong>
+                    <p>{{ product.description || 'No description' }}</p>
+                    @if (product.subscriptionAvailable) {
+                      <p>
+                        Subscription discounts:
+                        {{ product.subscriptionDiscountPercent }}% /
+                        {{ product.subscriptionDiscountTwoWeeksPercent }}% /
+                        {{ product.subscriptionDiscountThreeWeeksPercent }}%
+                      </p>
+                    }
+                    @if (product.tags.length) {
+                      <p>Tags: {{ product.tags.join(', ') }}</p>
+                    }
+                    <span>${{ product.basePrice | number:'1.2-2' }}</span>
+                  </div>
+
+                  <div class="admin-list__actions">
+                    <button class="small-btn" (click)="editProduct(product)">Edit</button>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </div>
+
+        <div class="admin-card admin-card--full">
+          <h2>Bundles</h2>
+          <p class="admin-card__subtle">Uses same product filter field above.</p>
+
+          @if (!filteredBundles.length) {
+            <p>No bundles found.</p>
+          } @else {
+            <div class="admin-list">
+              @for (product of filteredBundles; track product.id) {
+                <article class="admin-list__item">
+                  <div>
+                    <strong>{{ product.name }}</strong>
+                    <p>{{ product.description || 'No description' }}</p>
+                    <p>Meals: {{ product.bundleMealCount ?? '-' }}</p>
+                    @if (product.bundledProductIds.length) {
+                      <p>Includes: {{ getBundleProductNames(product).join(', ') }}</p>
+                    }
+                    @if (product.tags.length) {
+                      <p>Tags: {{ product.tags.join(', ') }}</p>
+                    }
+                    <span>${{ product.basePrice | number:'1.2-2' }}</span>
+                  </div>
+
+                  <div class="admin-list__actions">
+                    <button class="small-btn" (click)="editProduct(product)">Edit</button>
+                    <button class="small-btn small-btn--danger" (click)="deleteProduct(product.id)">Remove</button>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+        </div>
+      }
+
+      @if (activeTab === 'bundles') {
+        <div class="admin-grid">
+          <div class="admin-card">
+            <h2>{{ editingProductId ? 'Edit Bundle' : 'Add Bundle' }}</h2>
+
+            <div class="field">
+              <label>Name</label>
+              <input type="text" [(ngModel)]="productForm.name" />
+            </div>
+
+            <div class="field">
+              <label>Slug</label>
+              <input type="text" [(ngModel)]="productForm.slug" />
+            </div>
+
+            <div class="field">
+              <label>Description</label>
+              <textarea rows="4" [(ngModel)]="productForm.description"></textarea>
+            </div>
+
+            <div class="field">
+              <label>Base Price</label>
+              <input type="number" [(ngModel)]="productForm.basePrice" />
+            </div>
+
+            <div class="field">
+              <label>Availability</label>
+              <div class="option-grid">
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="productForm.subscriptionAvailable"
+                  (click)="productForm.subscriptionAvailable = !productForm.subscriptionAvailable"
+                >
+                  <span>Subscription</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="productForm.singlePurchaseAvailable"
+                  (click)="productForm.singlePurchaseAvailable = !productForm.singlePurchaseAvailable"
+                >
+                  <span>Single Purchase</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="productForm.active"
+                  (click)="productForm.active = !productForm.active"
+                >
+                  <span>{{ productForm.active ? 'Active' : 'Inactive' }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-two-cols">
+              <div class="field">
+                <label>Weekly Discount %</label>
+                <input
+                  type="number"
+                  [(ngModel)]="productForm.subscriptionDiscountPercent"
+                  [disabled]="!productForm.subscriptionAvailable"
+                />
+              </div>
+
+              <div class="field">
+                <label>2 Weeks Discount %</label>
+                <input
+                  type="number"
+                  [(ngModel)]="productForm.subscriptionDiscountTwoWeeksPercent"
+                  [disabled]="!productForm.subscriptionAvailable"
+                />
+              </div>
+
+              <div class="field">
+                <label>3 Weeks Discount %</label>
+                <input
+                  type="number"
+                  [(ngModel)]="productForm.subscriptionDiscountThreeWeeksPercent"
+                  [disabled]="!productForm.subscriptionAvailable"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Bundle Tags (comma separated)</label>
+              <input
+                type="text"
+                [value]="productForm.tags.join(', ')"
+                (input)="onProductTagsChange($any($event.target).value)"
+                placeholder="SPORTS, HIGH_PROTEIN, VEGAN"
+              />
+            </div>
+
+            <div class="admin-two-cols">
+              <div class="field">
+                <label>Featured</label>
+                <div class="option-grid">
+                  <button
+                    type="button"
+                    class="option-chip"
+                    [class.option-chip--selected]="productForm.featured"
+                    (click)="productForm.featured = !productForm.featured"
+                  >
+                    <span>{{ productForm.featured ? 'Featured' : 'Not Featured' }}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Featured Order</label>
+                <input
+                  type="number"
+                  [(ngModel)]="productForm.featuredOrder"
+                  [disabled]="!productForm.featured"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Bundle Meal Count</label>
+              <input
+                type="number"
+                [value]="productForm.bundledProductIds.length"
+                disabled
+              />
+              <p class="field-help">Auto-calculated from the selected single meals below.</p>
+            </div>
+
+            <div class="field">
+              <label>Choose Single Meals</label>
+              <input
+                type="text"
+                [(ngModel)]="bundleProductSearch"
+                placeholder="Search ready meals by name or slug"
+              />
+              <p class="field-help">Bundles can contain only ready meals (`SIMPLE_PRODUCT`).</p>
+            </div>
+
+            @if (!singleMeals.length) {
+              <p class="admin-card__subtle">No single meals available yet.</p>
+            } @else if (!filteredBundleCandidates.length) {
+              <p class="admin-card__subtle">No single meals match the current filter.</p>
+            } @else {
+              <div class="option-grid option-grid--scroll option-grid--stacked">
+                @for (product of filteredBundleCandidates; track product.id) {
+                  <button
+                    type="button"
+                    class="option-chip option-chip--wide option-chip--product"
+                    [class.option-chip--selected]="isBundleProductSelected(product.id)"
+                    [title]="product.id"
+                    (click)="toggleBundleProduct(product.id)"
+                  >
+                    <span>
+                      <strong>{{ product.name }}</strong>
+                      <small>
+                        {{ product.slug }} · ${{ product.basePrice | number:'1.2-2' }}
+                        @if (!product.active) { · Inactive }
+                      </small>
+                    </span>
+                  </button>
+                }
+              </div>
+            }
+
+            @if (selectedBundleProducts.length) {
+              <div class="field">
+                <label>Selected Meals</label>
+                <div class="selected-bundle-list">
+                  @for (product of selectedBundleProducts; track product.id) {
+                    <span class="selected-bundle-pill">
+                      {{ product.name }}
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (missingBundleProductIds.length) {
+              <p class="field-help field-help--warning">
+                Missing linked products: {{ missingBundleProductIds.join(', ') }}
+              </p>
+            }
+
+            <div class="form-actions">
+              <button class="admin-btn" (click)="productForm.type = 'BUNDLE'; saveProduct()">
+                {{ editingProductId ? 'Update Bundle' : 'Create Bundle' }}
+              </button>
+
+              @if (editingProductId) {
+                <button class="admin-btn admin-btn--secondary" (click)="resetProductForm('BUNDLE')">
+                  Cancel
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h2>Bundles</h2>
+            <div class="field">
+              <label>Filter list</label>
+              <input type="text" [(ngModel)]="productSearch" placeholder="Search by name or slug" />
+            </div>
+
+            @if (loadingProducts) {
+              <p>Loading bundles...</p>
+            } @else if (!filteredBundles.length) {
+              <p>No bundles found.</p>
+            } @else {
+              <div class="admin-list">
+                @for (product of filteredBundles; track product.id) {
+                  <article class="admin-list__item">
+                    <div>
+                      <strong>{{ product.name }}</strong>
+                      <p>{{ product.description || 'No description' }}</p>
+                      <p>Meals: {{ product.bundleMealCount ?? '-' }}</p>
+                      @if (product.bundledProductIds.length) {
+                        <p>Includes: {{ getBundleProductNames(product).join(', ') }}</p>
+                      }
+                      @if (product.tags.length) {
+                        <p>Tags: {{ product.tags.join(', ') }}</p>
+                      }
+                      <p>
+                        Discounts:
+                        {{ product.subscriptionDiscountPercent }}% / {{ product.subscriptionDiscountTwoWeeksPercent }}% / {{ product.subscriptionDiscountThreeWeeksPercent }}%
+                      </p>
+                      <span>${{ product.basePrice | number:'1.2-2' }}</span>
+                    </div>
+
+                    <div class="admin-list__actions">
+                      <button class="small-btn" (click)="editProduct(product)">Edit</button>
+                      <button class="small-btn small-btn--danger" (click)="deleteProduct(product.id)">Remove</button>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      @if (activeTab === 'ingredients') {
+        <div class="admin-grid">
+          <div class="admin-card">
+            <h2>{{ editingIngredientId ? 'Edit Ingredient' : 'Add Ingredient' }}</h2>
+
+            <div class="field">
+              <label>Name</label>
+              <input type="text" [(ngModel)]="ingredientForm.name" />
+            </div>
+
+            <div class="field">
+              <label>Slug</label>
+              <input type="text" [(ngModel)]="ingredientForm.slug" />
+            </div>
+
+            <div class="field">
+              <label>Category</label>
+              <select
+                [ngModel]="ingredientForm.category"
+                (ngModelChange)="onIngredientCategoryChange($event)"
+              >
+                @for (category of ingredientCategories; track category) {
+                  <option [ngValue]="category">{{ category }}</option>
+                }
+              </select>
+            </div>
+
+            @if (ingredientForm.category === 'PROTEIN') {
+              <div class="field">
+                <label>Protein Type</label>
+                <select [(ngModel)]="ingredientForm.proteinType">
+                  @for (type of proteinTypes; track type) {
+                    <option [ngValue]="type">{{ type }}</option>
+                  }
+                </select>
+              </div>
+            }
+
+            <div class="field">
+              <label>Description</label>
+              <textarea rows="3" [(ngModel)]="ingredientForm.description"></textarea>
+            </div>
+
+            <div class="admin-two-cols">
+              <div class="field">
+                <label>Calories / 100g</label>
+                <input type="number" [(ngModel)]="ingredientForm.caloriesPer100g" />
+              </div>
+
+              <div class="field">
+                <label>Protein / 100g</label>
+                <input type="number" [(ngModel)]="ingredientForm.proteinPer100g" />
+              </div>
+
+              <div class="field">
+                <label>Carbs / 100g</label>
+                <input type="number" [(ngModel)]="ingredientForm.carbsPer100g" />
+              </div>
+
+              <div class="field">
+                <label>Fats / 100g</label>
+                <input type="number" [(ngModel)]="ingredientForm.fatsPer100g" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Price / 100g</label>
+              <input type="number" [(ngModel)]="ingredientForm.pricePer100g" />
+            </div>
+
+            @if (ingredientForm.category === 'SAUCE') {
+              <div class="field">
+                <label>Grams Per Qty</label>
+                <input type="number" min="1" [(ngModel)]="ingredientForm.gramsPerQty" />
+                <p class="field-help">Required for sauces. Example: 30 means 1 qty = 30g.</p>
+              </div>
+            }
+
+            <div class="field">
+              <label>Allergens (comma separated)</label>
+              <input
+                type="text"
+                [value]="ingredientForm.allergens.join(', ')"
+                (input)="onAllergensChange($any($event.target).value)"
+              />
+            </div>
+
+            <div class="field">
+              <label>Status</label>
+              <div class="option-grid">
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="ingredientForm.active"
+                  (click)="ingredientForm.active = !ingredientForm.active"
+                >
+                  <span>{{ ingredientForm.active ? 'Active' : 'Inactive' }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="admin-btn" (click)="saveIngredient()">
+                {{ editingIngredientId ? 'Update Ingredient' : 'Create Ingredient' }}
+              </button>
+
+              @if (editingIngredientId) {
+                <button class="admin-btn admin-btn--secondary" (click)="resetIngredientForm()">
+                  Cancel
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h2>Ingredients List</h2>
+            <div class="field">
+              <label>Filter list</label>
+              <input type="text" [(ngModel)]="ingredientSearch" placeholder="Search by name, category or slug" />
+            </div>
+
+            @if (loadingIngredients) {
+              <p>Loading ingredients...</p>
+            } @else if (!filteredIngredients.length) {
+              <p>No ingredients found.</p>
+            } @else {
+              <div class="admin-list">
+                @for (ingredient of filteredIngredients; track ingredient.id) {
+                  <article class="admin-list__item">
+                    <div>
+                      <strong>{{ ingredient.name }}</strong>
+                      <p>{{ ingredient.category }} @if (ingredient.proteinType) { · {{ ingredient.proteinType }} }</p>
+                      @if (ingredient.category === 'SAUCE' && ingredient.gramsPerQty) {
+                        <p>1 qty = {{ ingredient.gramsPerQty }}g</p>
+                      }
+                      <span>${{ ingredient.pricePer100g | number:'1.2-2' }}/100g</span>
+                    </div>
+
+                    <div class="admin-list__actions">
+                      <button class="small-btn" (click)="editIngredient(ingredient)">Edit</button>
+                      <button class="small-btn small-btn--danger" (click)="deleteIngredient(ingredient.id)">Remove</button>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </div>
+          <div class="admin-card admin-card--full bulk-import-card">
+            <h2>Bulk Import Ingredients</h2>
+
+            <div class="file-upload-row">
+              <input
+                id="ingredient-bulk-file"
+                class="file-upload-row__input"
+                type="file"
+                accept=".json,application/json"
+                (change)="onIngredientBulkFileSelected($event)"
+              />
+
+              <div class="file-upload-control">
+                <label class="file-upload-control__button" for="ingredient-bulk-file">
+                  Choose JSON File
+                </label>
+                <span class="file-upload-control__name">
+                  {{ ingredientBulkFile?.name || 'No file selected' }}
+                </span>
+              </div>
+
+              <div class="bulk-import-actions">
+                <button class="admin-btn" (click)="importIngredientJson()">Import Ingredient JSON</button>
+              </div>
+
+              @if (ingredientBulkStatus) {
+                <p class="bulk-import-status">{{ ingredientBulkStatus }}</p>
+              }
+
+              <p class="bulk-import-help">
+                Upload a JSON file containing an array of ingredient objects, or an object with an <strong>items</strong> array.
+              </p>
+            </div>
+          </div>
+        </div>
+      }
+      @if (activeTab === 'promos') {
+        <div class="admin-grid">
+          <div class="admin-card">
+            <h2>{{ editingPromoId ? 'Edit Promo' : 'Add Promo' }}</h2>
+
+            <div class="field">
+              <label>Code</label>
+              <input type="text" [(ngModel)]="promoForm.code" />
+            </div>
+
+            <div class="field">
+              <label>Discount Percent</label>
+              <input type="number" [(ngModel)]="promoForm.discountPercent" />
+            </div>
+
+            <div class="field">
+              <label>Applicable Product Types</label>
+              <div class="option-grid">
+                @for (type of promoProductTypeOptions; track type) {
+                  <button
+                    type="button"
+                    class="option-chip"
+                    [class.option-chip--selected]="isPromoProductTypeSelected(type)"
+                    (click)="onPromoProductTypeToggle(type, !isPromoProductTypeSelected(type))"
+                  >
+                    <span>{{ getLabel(type) }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Applicable Products</label>
+              @if (!products.length) {
+                <p class="admin-card__subtle">No products loaded yet.</p>
+              } @else {
+                <div class="option-grid option-grid--scroll">
+                  @for (product of products; track product.id) {
+                    <button
+                      type="button"
+                      class="option-chip option-chip--wide"
+                      [class.option-chip--selected]="isPromoProductSelected(product.id)"
+                      [title]="product.id"
+                      (click)="onPromoProductToggle(product.id, !isPromoProductSelected(product.id))"
+                    >
+                      <span>
+                        <strong>{{ product.name }}</strong>
+                        <small>{{ getLabel(product.type) }}</small>
+                      </span>
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="field">
+              <label>Starts At</label>
+              <input type="datetime-local" [(ngModel)]="promoForm.startsAt" />
+            </div>
+
+            <div class="field">
+              <label>Ends At</label>
+              <input type="datetime-local" [(ngModel)]="promoForm.endsAt" />
+            </div>
+
+            <div class="field">
+              <label>Status</label>
+              <div class="option-grid">
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="promoForm.active"
+                  (click)="promoForm.active = !promoForm.active"
+                >
+                  <span>{{ promoForm.active ? 'Active' : 'Inactive' }}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="admin-btn" (click)="savePromo()">
+                {{ editingPromoId ? 'Update Promo' : 'Create Promo' }}
+              </button>
+
+              @if (editingPromoId) {
+                <button class="admin-btn admin-btn--secondary" (click)="resetPromoForm()">
+                  Cancel
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h2>Promo Codes</h2>
+            <div class="field">
+              <label>Filter list</label>
+              <input type="text" [(ngModel)]="promoSearch" placeholder="Search by code or discount" />
+            </div>
+
+            @if (loadingPromos) {
+              <p>Loading promos...</p>
+            } @else if (!filteredPromos.length) {
+              <p>No promo codes found.</p>
+            } @else {
+              <div class="admin-list">
+                @for (promo of filteredPromos; track promo.id) {
+                  <article class="admin-list__item">
+                    <div>
+                      <strong>{{ promo.code }}</strong>
+                      <p>{{ promo.discountPercent }}% discount</p>
+
+                      @if (promo.applicableProductTypes.length) {
+                        <p>Types: {{ promo.applicableProductTypes.join(', ') }}</p>
+                      }
+
+                      @if (promo.startsAt || promo.endsAt) {
+                        <p>
+                          {{ formatDateTime(promo.startsAt) }} -> {{ formatDateTime(promo.endsAt) }}
+                        </p>
+                      }
+
+                      <div class="role-badges">
+                  <span
+                    class="role-badge"
+                    [class.role-badge--user]="promo.active"
+                    [class.role-badge--admin]="!promo.active"
+                  >
+                    {{ promo.active ? 'ACTIVE' : 'INACTIVE' }}
+                  </span>
+                      </div>
+                    </div>
+
+                    <div class="admin-list__actions">
+                      <button class="small-btn" (click)="editPromo(promo)">Edit</button>
+                      <button class="small-btn small-btn--danger" (click)="deletePromo(promo.id)">
+                        Remove
+                      </button>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+      @if (activeTab === 'deliveryRules') {
+        <div class="admin-grid">
+          <div class="admin-card">
+            <h2>{{ editingDeliveryRuleId ? 'Edit Delivery Rule' : 'Add Delivery Rule' }}</h2>
+
+            <div class="field">
+              <label>Rule Name</label>
+              <input type="text" [(ngModel)]="deliveryRuleForm.name" />
+            </div>
+
+            <div class="field">
+              <label>Postcodes (comma separated)</label>
+              <input
+                type="text"
+                [value]="deliveryRuleForm.postcodes.join(', ')"
+                (input)="onDeliveryRulePostcodesChange($any($event.target).value)"
+                placeholder="2000, 2001, 2002"
+              />
+            </div>
+
+            <div class="field">
+              <label>Delivery Types</label>
+              <div class="option-grid">
+                @for (type of deliveryTypeOptions; track type) {
+                  <button
+                    type="button"
+                    class="option-chip"
+                    [class.option-chip--selected]="isDeliveryRuleTypeSelected(type)"
+                    (click)="onDeliveryRuleTypeToggle(type, !isDeliveryRuleTypeSelected(type))"
+                  >
+                    <span>{{ getLabel(type) }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Delivery Days</label>
+              <div class="delivery-day-grid">
+                @for (day of dayOfWeekOptions; track day) {
+                  <div class="delivery-day-row">
+                    <button
+                      type="button"
+                      class="option-chip"
+                      [class.option-chip--selected]="isDeliveryRuleDaySelected(day)"
+                      (click)="onDeliveryRuleDayToggle(day, !isDeliveryRuleDaySelected(day))"
+                    >
+                      <span>{{ getLabel(day) }}</span>
+                    </button>
+
+                    <input
+                      type="time"
+                      [ngModel]="getDeliveryDay(day).cutoffTime"
+                      (ngModelChange)="onDeliveryRuleCutoffChange(day, $event)"
+                    />
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Delivery Fee</label>
+              <input type="number" [(ngModel)]="deliveryRuleForm.deliveryFee" />
+            </div>
+
+            <div class="field">
+              <label>Minimum Order Amount</label>
+              <input type="number" [(ngModel)]="deliveryRuleForm.minimumOrderAmount" />
+            </div>
+
+            <div class="field">
+              <label>Meals Per Box</label>
+              <input type="number" [(ngModel)]="deliveryRuleForm.maxMealsPerBox" />
+            </div>
+
+            <div class="admin-two-cols">
+              <div class="field">
+                <label>Boxes Before Surcharge</label>
+                <input type="number" [(ngModel)]="deliveryRuleForm.includedBoxes" />
+              </div>
+
+              <div class="field">
+                <label>Surcharge Per Extra Box ($)</label>
+                <input type="number" [(ngModel)]="deliveryRuleForm.extraBoxSurcharge" />
+              </div>
+            </div>
+
+            <div class="admin-two-cols">
+              <div class="field">
+                <label>Bulk Block Threshold (Meals)</label>
+                <input type="number" [(ngModel)]="deliveryRuleForm.bulkThreshold" />
+              </div>
+
+              <div class="field">
+                <label>Bulk Orders</label>
+                <div class="option-grid">
+                  <button
+                    type="button"
+                    class="option-chip"
+                    [class.option-chip--selected]="deliveryRuleForm.bulkOrderAllowed"
+                    (click)="deliveryRuleForm.bulkOrderAllowed = !deliveryRuleForm.bulkOrderAllowed"
+                  >
+                    <span>{{ deliveryRuleForm.bulkOrderAllowed ? 'Allowed' : 'Blocked' }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Priority</label>
+              <input type="number" [(ngModel)]="deliveryRuleForm.priority" />
+            </div>
+
+            <div class="field">
+              <label>Notes</label>
+              <textarea rows="4" [(ngModel)]="deliveryRuleForm.notes"></textarea>
+            </div>
+
+            <div class="field">
+              <label>Status</label>
+              <div class="option-grid">
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="deliveryRuleForm.active"
+                  (click)="deliveryRuleForm.active = !deliveryRuleForm.active"
+                >
+                  <span>{{ deliveryRuleForm.active ? 'Active' : 'Inactive' }}</span>
+                </button>
+
+                <button
+                  type="button"
+                  class="option-chip"
+                  [class.option-chip--selected]="deliveryRuleForm.deliveryAvailable"
+                  (click)="deliveryRuleForm.deliveryAvailable = !deliveryRuleForm.deliveryAvailable"
+                >
+                  <span>
+                    {{ deliveryRuleForm.deliveryAvailable ? 'Delivery Available' : 'Delivery Disabled' }}
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="admin-btn" (click)="saveDeliveryRule()">
+                {{ editingDeliveryRuleId ? 'Update Delivery Rule' : 'Create Delivery Rule' }}
+              </button>
+
+              @if (editingDeliveryRuleId) {
+                <button class="admin-btn admin-btn--secondary" (click)="resetDeliveryRuleForm()">
+                  Cancel
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="admin-card">
+            <h2>Delivery Rules</h2>
+            <div class="field">
+              <label>Filter list</label>
+              <input type="text" [(ngModel)]="deliveryRuleSearch" placeholder="Search by name or postcode" />
+            </div>
+
+            @if (loadingDeliveryRules) {
+              <p>Loading delivery rules...</p>
+            } @else if (!filteredDeliveryRules.length) {
+              <p>No delivery rules found.</p>
+            } @else {
+              <div class="admin-list">
+                @for (rule of filteredDeliveryRules; track rule.id) {
+                  <article class="admin-list__item">
+                    <div>
+                      <strong>{{ rule.name }}</strong>
+                      <p>Postcodes: {{ rule.postcodes.join(', ') }}</p>
+                      <p>Types: {{ rule.deliveryTypes.join(', ') }}</p>
+                      <p>Days: {{ getDeliveryDaySummary(rule) || 'No enabled days' }}</p>
+                      <p>Fee: ${{ rule.deliveryFee | number:'1.2-2' }}</p>
+                      <p>Min Order: ${{ rule.minimumOrderAmount | number:'1.2-2' }}</p>
+                      <p>Boxes: {{ rule.maxMealsPerBox }} meals/box, {{ rule.includedBoxes }} included</p>
+                      <p>Surcharge: ${{ rule.extraBoxSurcharge | number:'1.2-2' }} per extra box</p>
+                      <p>Bulk: {{ rule.bulkOrderAllowed ? 'Allowed' : 'Blocked' }} @if (rule.bulkThreshold) { from {{ rule.bulkThreshold }} meals }</p>
+                      <p>Priority: {{ rule.priority }}</p>
+
+                      <div class="role-badges">
+                  <span
+                    class="role-badge"
+                    [class.role-badge--user]="rule.deliveryAvailable"
+                    [class.role-badge--admin]="!rule.deliveryAvailable"
+                  >
+                    {{ rule.deliveryAvailable ? 'AVAILABLE' : 'BLOCKED' }}
+                  </span>
+
+                        <span
+                          class="role-badge"
+                          [class.role-badge--moderator]="rule.active"
+                          [class.role-badge--user]="!rule.active"
+                        >
+                    {{ rule.active ? 'ACTIVE' : 'INACTIVE' }}
+                  </span>
+                      </div>
+                    </div>
+
+                    <div class="admin-list__actions">
+                      <button class="small-btn" (click)="editDeliveryRule(rule)">Edit</button>
+                      <button class="small-btn small-btn--danger" (click)="deleteDeliveryRule(rule.id)">
+                        Remove
+                      </button>
+                    </div>
+                  </article>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </section>
+
+  <app-home-footer />
+</ion-content>

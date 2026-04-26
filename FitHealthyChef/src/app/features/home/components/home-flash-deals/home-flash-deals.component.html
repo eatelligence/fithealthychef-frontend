@@ -1,0 +1,22 @@
+<section class="flash-deals">
+  <ion-grid [fixed]="true">
+    <div class="flash-deals__box">
+      <div>
+        <h2>Big Day Flash Deals</h2>
+      </div>
+
+      <div class="flash-deals__right ion-text-center">
+        <p>Hurry! Before it’s too late!</p>
+
+        <div class="flash-deals__countdown">
+          @for (item of countdown; track item.label) {
+            <div class="count-box">
+              <strong>{{ item.value }}</strong>
+              <span>{{ item.label }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </ion-grid>
+</section>

@@ -1,0 +1,22 @@
+@if (isVisible()) {
+  <nav class="tab-bar" aria-label="Quick actions">
+
+    <a routerLink="/cart" class="tab-bar__item" routerLinkActive="tab-bar__item--active">
+      <ion-icon name="cart-outline" aria-hidden="true"></ion-icon>
+      <span class="tab-bar__label">Cart</span>
+    </a>
+
+    <a routerLink="/shop" class="tab-bar__item tab-bar__item--center" routerLinkActive="tab-bar__item--active">
+      <span class="tab-bar__center-disc">
+        <ion-icon name="restaurant-outline" aria-hidden="true"></ion-icon>
+      </span>
+      <span class="tab-bar__label">Order Now</span>
+    </a>
+
+    <a routerLink="/meal-plan" class="tab-bar__item" routerLinkActive="tab-bar__item--active">
+      <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+      <span class="tab-bar__label">Meal Plan</span>
+    </a>
+
+  </nav>
+}

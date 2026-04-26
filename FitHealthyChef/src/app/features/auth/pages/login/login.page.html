@@ -1,0 +1,50 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+
+  <section class="auth-page">
+    <div class="auth-page__container">
+      <div class="auth-card">
+        <p class="auth-card__eyebrow">Welcome Back</p>
+        <h1>Log In</h1>
+        <p class="auth-card__subtitle">
+          Access your account to manage meals, orders and delivery details.
+        </p>
+
+        <div class="field">
+          <label>Email</label>
+          <input
+            type="email"
+            [(ngModel)]="email"
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="field">
+          <label>Password</label>
+          <input
+            type="password"
+            [(ngModel)]="password"
+            autocomplete="current-password"
+          />
+        </div>
+
+        <button
+          type="button"
+          class="primary-cta"
+          [disabled]="submitting() || !email.trim() || !password.trim()"
+          (click)="submit()"
+        >
+          {{ submitting() ? 'Logging in...' : 'Log In' }}
+        </button>
+
+        <p class="auth-card__switch">
+          If you do not have an account,
+          <a routerLink="/register">register here</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <app-home-footer />
+</ion-content>

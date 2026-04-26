@@ -1,0 +1,35 @@
+<ion-content [fullscreen]="true">
+  <app-site-header />
+  <app-system-notification />
+
+  <section class="products-list-page">
+    <div class="products-list-page__container">
+      <div class="products-list-page__hero">
+        <p class="products-list-page__eyebrow">Our Menu</p>
+        <h1>All Products</h1>
+        <p class="products-list-page__subtitle">
+          Explore our full range of fresh, chef-prepared meals.
+        </p>
+      </div>
+
+      @if (loading) {
+        <div class="products-list-page__state">
+          <p>Loading products...</p>
+        </div>
+      } @else if (!products.length) {
+        <div class="products-list-page__state">
+          <p>No products available at the moment.</p>
+          <a class="products-list-page__back-link" routerLink="/shop">Browse the Shop</a>
+        </div>
+      } @else {
+        <div class="products-list-grid">
+          @for (product of products; track product.id) {
+            <app-shop-product-card [product]="product" />
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <app-home-footer />
+</ion-content>

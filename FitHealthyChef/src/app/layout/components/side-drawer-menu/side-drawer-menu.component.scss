@@ -1,0 +1,368 @@
+:host {
+  display: block;
+}
+
+// Override Ionic menu width + ion-content background
+ion-menu {
+  --width: min(320px, 88vw);
+
+  ion-content {
+    --background: #091e10;
+    --color: rgba(255, 255, 255, 0.80);
+  }
+}
+
+// ─── Drawer shell — dark forest ───────────────────────────────────────────────
+.drawer {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #091e10;
+  position: relative;
+  overflow: hidden;
+
+  // Ambient glow top-right
+  &::before {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    top: -80px;
+    right: -60px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(19, 137, 80, 0.18) 0%, transparent 70%);
+  }
+
+  // Ambient glow bottom-left
+  &::after {
+    content: '';
+    pointer-events: none;
+    position: absolute;
+    bottom: 120px;
+    left: -80px;
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(61, 190, 120, 0.08) 0%, transparent 70%);
+  }
+}
+
+// ─── Top bar ──────────────────────────────────────────────────────────────────
+.drawer__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.1rem 1.1rem 0.9rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.drawer__top img {
+  max-width: 148px;
+  height: auto;
+  // Logo on dark bg — invert to white
+  filter: brightness(0) invert(1);
+}
+
+.drawer__close {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.70);
+  cursor: pointer;
+  font-size: 1.35rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: rgba(255, 255, 255, 0.14);
+  }
+}
+
+// ─── Identity panel ───────────────────────────────────────────────────────────
+.drawer-user {
+  position: relative;
+  z-index: 1;
+  padding: 1.25rem 1.1rem 1.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.drawer-user__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(61, 190, 120, 0.12);
+  border: 1px solid rgba(61, 190, 120, 0.25);
+  color: #3DBE78;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  margin-bottom: 0.9rem;
+
+  ion-icon {
+    font-size: 0.75rem;
+    width: 0.75rem;
+    height: 0.75rem;
+    flex-shrink: 0;
+  }
+}
+
+.drawer-user h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #fff;
+}
+
+.drawer-user p {
+  margin: 0 0 1.15rem;
+  color: rgba(255, 255, 255, 0.52);
+  line-height: 1.5;
+  font-size: 0.875rem;
+  font-weight: 300;
+}
+
+.drawer-user__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+// ─── CTAs ─────────────────────────────────────────────────────────────────────
+.drawer-cta {
+  min-height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  letter-spacing: 0.01em;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    transform: scale(0.97);
+    opacity: 0.9;
+  }
+}
+
+.drawer-cta--primary {
+  background: linear-gradient(90deg, #138950 0%, #16a85e 100%);
+  color: #fff;
+  box-shadow: 0 4px 16px rgba(19, 137, 80, 0.40);
+}
+
+.drawer-cta--secondary {
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+// ─── Sections ─────────────────────────────────────────────────────────────────
+.drawer-section {
+  position: relative;
+  z-index: 1;
+  padding: 1rem 1.1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.drawer-section__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.drawer-section__header--sub {
+  margin-top: 1rem;
+}
+
+.drawer-section__header h3 {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.drawer-section__header span {
+  color: rgba(255, 255, 255, 0.25);
+  font-size: 0.68rem;
+  font-weight: 300;
+}
+
+// ─── Navigation rows ──────────────────────────────────────────────────────────
+.drawer-link-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.drawer-link-card {
+  min-height: 52px;
+  padding: 0 0.85rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.70);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  transition: background 0.12s ease, color 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active {
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+  }
+}
+
+.drawer-link-card ion-icon {
+  font-size: 1.2rem;
+  color: rgba(61, 190, 120, 0.75);
+  flex-shrink: 0;
+  width: 20px;
+  text-align: center;
+}
+
+.drawer-link-card strong {
+  flex: 1;
+  color: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+// Remove unused classes that may conflict
+.drawer-link-card--compact {
+  // same as base
+}
+
+.drawer-link-grid--single {
+  // already column flex
+}
+
+// ─── Cart snapshot ────────────────────────────────────────────────────────────
+.drawer-cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.drawer-cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.drawer-cart-item strong {
+  display: block;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.drawer-cart-item small {
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 0.72rem;
+  font-weight: 300;
+}
+
+.drawer-cart-item span {
+  color: #3DBE78;
+  font-weight: 800;
+  font-size: 0.88rem;
+  flex-shrink: 0;
+}
+
+.drawer-cart-footer {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.drawer-empty-state {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.35);
+  line-height: 1.6;
+  font-size: 0.82rem;
+  font-weight: 300;
+  font-style: italic;
+}
+
+.drawer-inline-link {
+  margin-top: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #3DBE78;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  -webkit-tap-highlight-color: transparent;
+
+  &::after {
+    content: '→';
+    font-size: 0.75rem;
+  }
+}
+
+// ─── Logout ───────────────────────────────────────────────────────────────────
+.drawer-logout {
+  margin: 0.5rem 1.1rem 1.5rem;
+  position: relative;
+  z-index: 1;
+  width: calc(100% - 2.2rem);
+  min-height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.42);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  ion-icon {
+    font-size: 1.1rem;
+  }
+
+  &:active {
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.65);
+  }
+}
